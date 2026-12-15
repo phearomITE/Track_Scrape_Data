@@ -281,10 +281,11 @@ rerun the export cell after installing this update.
 
 ## Daily four-report automation
 
-Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install_scrape_schedule.ps1` to install the Windows task for 23:00 Cambodia time. Python 3.11 with requirements.txt installed, the local .env, and an authorized Telegram session are required. Run `py -3.11 main.py discover` interactively on a new computer before scheduling.
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install_scrape_schedule.ps1` to install the Windows task for 07:40 Cambodia time. Python 3.11 with requirements.txt installed, the local .env, and an authorized Telegram session are required. Run `py -3.11 main.py discover` interactively on a new computer before scheduling.
 
 The task runs while the Windows user is signed in, including when the screen is locked. Keep this computer powered on and connected to the internet. It requests wake from sleep where Windows and the hardware support it. A missed start runs when available.
 
-Banner refreshes its recent lookback window and exports the current month. Calendar, Parasol (dealer Execution groups), and Wall Banner rescan the current month to date. Excel files are saved in exports and execution logs in logs/scrape_*.log. Reports include messages available when each scraper runs. Messages posted after the nightly scrape are collected on subsequent runs.
+Each run reports through the previous Cambodia day. For example, the 15 December 2026 run at 07:40 reports through 14 December 2026. Banner refreshes its recent lookback window ending on the report date. Calendar, Parasol (dealer Execution groups), and Wall Banner rescan from the start of that reporting month through the report date. All four export monthly totals through the report date. Excel files are saved in exports and execution logs in logs/scrape_*.log. Reports include messages available when each scraper runs. Messages posted after the morning scrape are collected on subsequent runs.
 
 Use `py -3.11 scripts/daily_scrape.py --dry-run` to preview commands or `--check-session` to verify Telegram authentication. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/daily_scrape.ps1` for a manual run. A report failure is recorded and the remaining reports are attempted.
+

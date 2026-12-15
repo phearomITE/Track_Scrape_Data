@@ -1,7 +1,7 @@
-"""Export the four Telegram reports using Cambodia's current reporting day."""
+"""Export the four Telegram reports through the previous Cambodia day."""
 import argparse
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import subprocess
@@ -13,11 +13,12 @@ sys.path.insert(0, str(ROOT))
 
 
 def commands(today):
-    end = today.isoformat()
-    start = today.replace(day=1).isoformat()
+    report_day = today - timedelta(days=1)
+    end = report_day.isoformat()
+    start = report_day.replace(day=1).isoformat()
     month = end[:7]
     return [
-        ('Banner scrape', ['main.py', 'scrape_banner_daily']),
+        ('Banner scrape', ['main.py', 'scrape_banner_daily', '--report-date', end]),
         ('Banner export', ['main.py', 'export', '--from', start, '--to', end]),
         ('Calendar', ['calendar_scraper.py', '--report-month', month,
                       '--date-mode', 'month_to_date', '--date-to', end]),

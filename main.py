@@ -173,6 +173,9 @@ def parser() -> argparse.ArgumentParser:
         help="Non-interactive daily Banner-only scrape for automation",
     )
     daily_banner.add_argument(
+        "--report-date", help="Last local date to scrape, YYYY-MM-DD; defaults to today",
+    )
+    daily_banner.add_argument(
         "--lookback-days", type=int,
         default=int(os.getenv("BANNER_DAILY_LOOKBACK_DAYS", "1")),
         help="Re-read today plus this many previous local days; default 1",
@@ -335,7 +338,8 @@ async def telegram_command(args, settings, db) -> None:
                 raise ValueError("--lookback-days must be between 0 and 7")
             if not db.groups():
                 raise RuntimeError("No Execution groups configured. Run discover once.")
-            local_today = datetime.now(ZoneInfo(settings.timezone)).date()
+            local_today = (datetime.strptime(args.report_date, "%Y-%m-%d").date()
+                           if args.report_date else datetime.now(ZoneInfo(settings.timezone)).date())
             local_from = (local_today - timedelta(days=args.lookback_days)).isoformat()
             start, end = local_day_range(local_from, local_today.isoformat(), settings.timezone)
             print(f"BANNER DAILY SCRAPE: {local_from} -> {local_today.isoformat()}")
