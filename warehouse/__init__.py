@@ -1,0 +1,2 @@
+"""Banner Tracking analytical warehouse."""
+

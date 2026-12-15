@@ -1,0 +1,10 @@
+.git
+.env
+__pycache__
+*.pyc
+*.session
+*.session-journal
+exports
+warehouse_exports
+data/*.db-wal
+data/*.db-shm

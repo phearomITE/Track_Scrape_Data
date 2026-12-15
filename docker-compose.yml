@@ -1,0 +1,59 @@
+name: banner-data-warehouse
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: banner-warehouse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-Data_Warehouse}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: ${APP_TIMEZONE:-Asia/Phnom_Penh}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-5436}:5432"]
+    volumes: [banner_warehouse_pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-Data_Warehouse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks: [warehouse]
+  warehouse-etl:
+    build: {context: ., dockerfile: warehouse/Dockerfile}
+    profiles: [etl]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-Data_Warehouse}
+      SOURCE_SQLITE_PATH: /source/banner_tracking.db
+      TARGET_WORKBOOK_PATH: /app/reference/Target_Banner_By_Dealer.xlsx
+      TARGET_HISTORY_DIRECTORY: /app/reference/targets
+      TARGET_DEFAULT_YEAR: ${TARGET_DEFAULT_YEAR:-2026}
+      EARLY_HISTORY_ARCHIVE_PATH: /app/reference/01-07.Banner_26.zip
+      AUGUST_HISTORY_WORKBOOK_PATH: /app/reference/All Banner Tracking-01 to 31-Aug-2026.xlsx
+      LOCATION_WORKBOOK_PATH: /app/reference/Location_All.xlsx
+      ETL_BATCH_SIZE: ${ETL_BATCH_SIZE:-5000}
+      ALLOW_MISSING_SQLITE_SOURCE: ${ALLOW_MISSING_SQLITE_SOURCE:-true}
+    volumes: [./data:/source:ro]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [warehouse]
+  warehouse-status:
+    build: {context: ., dockerfile: warehouse/Dockerfile}
+    profiles: [etl]
+    command: ["python", "-m", "warehouse.operations", "status"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-Data_Warehouse}
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: [./warehouse_exports:/exports, ./exports:/excel:ro]
+    networks: [warehouse]
+  adminer:
+    image: adminer:4
+    profiles: [tools]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [warehouse]
+volumes:
+  banner_warehouse_pgdata:
+networks:
+  warehouse: {driver: bridge}

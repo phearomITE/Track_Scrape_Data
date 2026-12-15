@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install pytest -r requirements.txt -r requirements-warehouse.txt
+      - run: python -m compileall banner_tracker warehouse main.py
+      - run: pytest -q tests_warehouse/test_banner_daily_automation.py
+      - run: POSTGRES_PASSWORD=ci_only_password docker compose config
+
+

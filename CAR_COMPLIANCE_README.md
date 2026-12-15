@@ -1,0 +1,1 @@
+Open Car_Compliance_Scraper.ipynb from the extracted project folder. Edit REPORT_MONTH, DATE_MODE, SELECTED_DAY, DATE_FROM, and DATE_TO in cell 3; run cells in order. Requires project dependencies, Telegram credentials, and group membership. Export appears in exports/. Voice messages without text are skipped.

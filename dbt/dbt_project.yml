@@ -1,0 +1,12 @@
+name: banner_warehouse
+version: 1.0.0
+config-version: 2
+profile: banner_warehouse
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+models:
+  banner_warehouse:
+    staging: {+schema: dbt_staging, +materialized: view}
+    marts: {+schema: dbt_marts, +materialized: view}
