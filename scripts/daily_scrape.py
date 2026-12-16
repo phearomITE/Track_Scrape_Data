@@ -63,7 +63,7 @@ def main():
             continue
         print(f'Running {label}', flush=True)
         try:
-            result = subprocess.run([sys.executable, *command], cwd=ROOT,
+            result = subprocess.run([sys.executable, '-u', *command], cwd=ROOT,
                                     stdin=subprocess.DEVNULL, timeout=14400)
             failed = result.returncode != 0
         except (OSError, subprocess.TimeoutExpired) as exc:
