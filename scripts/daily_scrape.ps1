@@ -9,8 +9,10 @@ if (-not $mutex.WaitOne(0)) { throw 'Daily scraping is already running.' }
 $result = 1
 try {
     $log = Join-Path $project ('logs\scrape_' + (Get-Date -Format yyyyMMdd_HHmmss) + '.log')
-    & $python -u scripts/daily_scrape.py *> $log
-    $result = $LASTEXITCODE
+    $env:PYTHONUTF8 = '1'
+    $env:PYTHONIOENCODING = 'utf-8'
+    $process = Start-Process -FilePath $python -ArgumentList '-u scripts/daily_scrape.py' -WorkingDirectory $project -WindowStyle Hidden -RedirectStandardOutput $log -RedirectStandardError ($log + '.errors.log') -Wait -PassThru
+    $result = $process.ExitCode
 } finally {
     $mutex.ReleaseMutex()
     $mutex.Dispose()
