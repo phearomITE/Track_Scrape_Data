@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import base64
-import shutil
+import argparse
+import os
 import sqlite3
 import tempfile
+from contextlib import closing
 from pathlib import Path
 import sys
 
@@ -23,9 +25,12 @@ def build_compact_session_b64(session_file: Path) -> str:
     """
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td) / "clean.session"
-        shutil.copy2(session_file, tmp)
         con = sqlite3.connect(str(tmp))
         try:
+            with closing(sqlite3.connect(f"{session_file.resolve().as_uri()}?mode=ro", uri=True)) as source:
+                source.backup(con)
+            if not con.execute("SELECT 1 FROM sessions WHERE length(auth_key) > 0 LIMIT 1").fetchone():
+                raise ValueError("The session file has no Telegram login. Sign in before exporting it.")
             tables = {
                 row[0]
                 for row in con.execute(
@@ -43,12 +48,18 @@ def build_compact_session_b64(session_file: Path) -> str:
 
 
 def main() -> int:
-    settings = Settings.load(require_telegram=False)
-    session_file = Path(f"{settings.session_path}.session")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--session-file", type=Path, help="Path to a separate, authorized cloud Telegram session.")
+    args = parser.parse_args()
+    settings = Settings.load(require_telegram=True)
+    session_file = args.session_file or Path(f"{settings.session_path}.session")
+    if not session_file.is_file():
+        parser.error("The Telegram session file is missing. Sign in before exporting secrets.")
     out_dir = ROOT / "logs"
     out_dir.mkdir(parents=True, exist_ok=True)
     secret_dump = out_dir / "github_secrets_copy.txt"
     b64_only = out_dir / "TELEGRAM_SESSION_B64.txt"
+    env_secret = out_dir / "TELEGRAM_ENV.txt"
 
     lines = [
         "=== GitHub Repository Secrets Checklist ===",
@@ -59,13 +70,22 @@ def main() -> int:
         f"TELEGRAM_PHONE={settings.phone}",
     ]
 
-    if session_file.is_file():
-        b64 = build_compact_session_b64(session_file)
-        b64_only.write_text(b64, encoding="utf-8")
-        lines.append(f"TELEGRAM_SESSION_B64={b64}")
-        print(f"Compact TELEGRAM_SESSION_B64: {len(b64)} chars (GitHub limit: 48,000)")
-    else:
-        lines.append(f"TELEGRAM_SESSION_B64=(MISSING: {session_file} not found — run login first)")
+    b64 = build_compact_session_b64(session_file)
+    env_lines = [
+        f"TELEGRAM_API_ID={settings.api_id}",
+        f"TELEGRAM_API_HASH={settings.api_hash}",
+        f"TELEGRAM_PHONE={settings.phone}",
+        f"TELEGRAM_SESSION_B64={b64}",
+    ]
+    bot_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    if bot_token:
+        env_lines.append(f"TELEGRAM_BOT_TOKEN={bot_token}")
+    payload = "\n".join(env_lines) + "\n"
+    if len(payload.encode("utf-8")) > 48 * 1024:
+        parser.error("The generated TELEGRAM_ENV value exceeds the GitHub secret size limit.")
+    env_secret.write_text(payload, encoding="utf-8")
+    b64_only.write_text(b64, encoding="utf-8")
+    lines.append(f"TELEGRAM_SESSION_B64={b64}")
 
     lines.extend(
         [
@@ -76,7 +96,8 @@ def main() -> int:
     )
     secret_dump.write_text("\n".join(lines), encoding="utf-8")
     print(f"Saved GitHub Secrets values to: {secret_dump}")
-    print("IMPORTANT: Do NOT commit logs/github_secrets_copy.txt to git! Delete it after copying to GitHub.")
+    print(f"Paste-ready value for TELEGRAM_ENV: {env_secret}")
+    print("These files contain credentials. Keep them out of Git and delete them after setup.")
     return 0
 
 
