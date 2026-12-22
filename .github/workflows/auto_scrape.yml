@@ -85,9 +85,11 @@ jobs:
 
       - name: Configure Telegram .env and session from GitHub Secrets
         env:
+          TELEGRAM_ENV: ${{ secrets.TELEGRAM_ENV }}
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_PHONE: ${{ secrets.TELEGRAM_PHONE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_SESSION_B64: ${{ secrets.TELEGRAM_SESSION_B64 }}
         run: |
           python - <<'PY'
@@ -95,36 +97,47 @@ jobs:
           import os
           from pathlib import Path
 
-          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
-          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
-          phone = os.environ.get("TELEGRAM_PHONE", "").strip()
-          session_b64 = "".join(os.environ.get("TELEGRAM_SESSION_B64", "").split())
+          parsed = {}
+          for raw in os.environ.get("TELEGRAM_ENV", "").splitlines():
+              line = raw.strip()
+              if not line or line.startswith("#") or "=" not in line:
+                  continue
+              k, v = line.split("=", 1)
+              parsed[k.strip()] = v.strip()
+
+          api_id = (os.environ.get("TELEGRAM_API_ID") or parsed.get("TELEGRAM_API_ID") or "").strip()
+          api_hash = (os.environ.get("TELEGRAM_API_HASH") or parsed.get("TELEGRAM_API_HASH") or "").strip()
+          phone = (os.environ.get("TELEGRAM_PHONE") or parsed.get("TELEGRAM_PHONE") or "").strip()
+          bot_token = (os.environ.get("TELEGRAM_BOT_TOKEN") or parsed.get("TELEGRAM_BOT_TOKEN") or "").strip()
+          session_b64 = "".join((os.environ.get("TELEGRAM_SESSION_B64") or parsed.get("TELEGRAM_SESSION_B64") or "").split())
 
           if not api_id or not api_hash or not session_b64:
               raise SystemExit(
-                  "Missing required GitHub Secrets: TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_SESSION_B64"
+                  "Missing required GitHub Secrets: set TELEGRAM_ENV (all 5 KEY=VALUE lines) or separate TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_SESSION_B64."
               )
 
-          Path(".env").write_text(
-              "\n".join([
-                  f"TELEGRAM_API_ID={api_id}",
-                  f"TELEGRAM_API_HASH={api_hash}",
-                  f"TELEGRAM_PHONE={phone}",
-                  "TIMEZONE=Asia/Phnom_Penh",
-                  "TELEGRAM_SESSION=data/banner_tracker",
-                  "DATABASE_PATH=data/banner_tracking.db",
-                  "EXPORT_DIR=exports",
-              ]) + "\n",
-              encoding="utf-8",
-          )
+          env_lines = [
+              f"TELEGRAM_API_ID={api_id}",
+              f"TELEGRAM_API_HASH={api_hash}",
+              f"TELEGRAM_PHONE={phone}",
+              "TIMEZONE=Asia/Phnom_Penh",
+              "TELEGRAM_SESSION=data/banner_tracker",
+              "DATABASE_PATH=data/banner_tracking.db",
+              "EXPORT_DIR=exports",
+          ]
+          if bot_token:
+              env_lines.append(f"TELEGRAM_BOT_TOKEN={bot_token}")
+
+          Path(".env").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
           Path("data").mkdir(parents=True, exist_ok=True)
           Path("data/banner_tracker.session").write_bytes(base64.b64decode(session_b64))
+          if bot_token and os.environ.get("GITHUB_ENV"):
+              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+                  fh.write(f"TELEGRAM_BOT_TOKEN={bot_token}\n")
           print("Configured .env and data/banner_tracker.session")
           PY
 
       - name: Run 9-Report Auto Scrape & Send to Telegram (5400514256)
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
           ARGS=(
             --reports "${{ inputs.reports || 'all' }}"
