@@ -2,8 +2,8 @@ name: Auto Scrape & Send to Telegram
 
 on:
   schedule:
-    # Cambodia time (UTC+7): 09:20 for Report GP and 22:00 for the other nine.
-    - cron: "20 2 * * *"
+    # Cambodia time (UTC+7): 11:00 for Report GP and 22:00 for the other nine.
+    - cron: "0 4 * * *"
     - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
@@ -67,7 +67,7 @@ jobs:
       - name: Install GPS photo OCR
         if: >-
           inputs.configuration_only
-          || (github.event_name == 'schedule' && github.event.schedule != '20 2 * * *')
+          || (github.event_name == 'schedule' && github.event.schedule != '0 4 * * *')
           || (github.event_name == 'workflow_dispatch' && inputs.reports != 'report_gp')
         run: |
           sudo apt-get update -qq
@@ -208,7 +208,7 @@ jobs:
         run: |
           if [ "$EVENT_NAME" = "schedule" ]; then
             DATE_MODE=daily
-            if [ "$SCHEDULE" = "20 2 * * *" ]; then
+            if [ "$SCHEDULE" = "0 4 * * *" ]; then
               REPORTS=report_gp
             else
               REPORTS=evening
