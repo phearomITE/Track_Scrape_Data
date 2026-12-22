@@ -6,7 +6,7 @@ $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfil
 $trigger = New-ScheduledTaskTrigger -Daily -At '07:40'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 20) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-Register-ScheduledTask -TaskName 'Tracking Four Reports Daily 0740' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'Scrape and export Banner, Calendar, Parasol, Wall Banner, Critical Location, Cooler Box 22L and Engagement Project through the previous day at 07:40 Cambodia time.' -Force
+Register-ScheduledTask -TaskName 'Tracking Four Reports Daily 0740' -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Description 'Scrape and export Banner, Wall Banner, Critical Location, Cooler Box 22L and Engagement Project at 07:40 Cambodia time.' -Force
 if (Get-ScheduledTask -TaskName 'Tracking Four Reports Daily 2300' -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName 'Tracking Four Reports Daily 2300' -Confirm:$false
 }

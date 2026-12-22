@@ -2,7 +2,7 @@ name: Auto Scrape & Send to Telegram
 
 on:
   schedule:
-    # Cambodia time (UTC+7): 17:03 (~17:00) for Report GP and 22:13 for the other nine (off :00 to avoid GitHub cron drops).
+    # Cambodia time (UTC+7): 17:03 for Report GP and 22:13 for the other seven.
     - cron: "3 10 * * *"
     - cron: "13 15 * * *"
   workflow_dispatch:

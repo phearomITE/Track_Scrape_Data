@@ -14,6 +14,8 @@ from banner_tracker.settings import Settings
 def test_parse_report_selection_all_and_aliases():
     assert ass.parse_report_selection("all") == list(ass.ALL_REPORT_KEYS)
     assert ass.parse_report_selection("") == list(ass.ALL_REPORT_KEYS)
+    assert len(ass.parse_report_selection("all")) == 8
+    assert len(ass.parse_report_selection("evening")) == 7
     assert ass.parse_report_selection(
         "Banner, Wall Banner, Cooler Box 22L, POSM Critical Location, Engagement Project, Engagement Live, POSM Live"
     ) == [
@@ -27,6 +29,9 @@ def test_parse_report_selection_all_and_aliases():
     ]
     with pytest.raises(ValueError):
         ass.parse_report_selection("unknown_report")
+    for disabled in ("calendar", "parasol"):
+        with pytest.raises(ValueError):
+            ass.parse_report_selection(disabled)
 
 
 def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
@@ -40,7 +45,6 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     )
     settings.ensure_directories()
 
-    out_cal = settings.export_dir / "CMFB Calendar 2027 Tracking in Dec'26.xlsx"
     out_wb = settings.export_dir / "CMFB_Signage_Wall_Banner in 2026-12.xlsx"
     out_cb = settings.export_dir / "CMFB_Cooler_Box_22L_Tracking in 2026-12.xlsx"
     out_cl = settings.export_dir / "CMFB_POSM_Critical_Location in 2026-12.xlsx"
@@ -63,8 +67,6 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
                 assert cmd[cmd.index("--from") + 1] == cmd[cmd.index("--to") + 1] == "2026-12-22"
                 assert Path(cmd[cmd.index("--output") + 1]) == out_gp
                 out_gp.write_bytes(b"gp")
-        elif script == "calendar_scraper.py":
-            out_cal.write_bytes(b"cal")
         elif script == "signage_scraper.py":
             out_wb.write_bytes(b"wb")
         elif script == "cooler_box_scraper.py":
@@ -82,16 +84,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
                 Res.stderr = "error: No messages found for 2026-12-22 in Engagement Project."
         return Res
 
-    out_para = settings.export_dir / "CMFB_Parasol_2027_Tracking in 2026-12.xlsx"
-
-    def fake_parasol(**kwargs):
-        out_para.write_bytes(b"para")
-        return out_para
-
-    with (
-        patch.object(ass, "_run_subprocess", side_effect=fake_run_subprocess),
-        patch.object(ass, "_run_parasol", side_effect=fake_parasol),
-    ):
+    with patch.object(ass, "_run_subprocess", side_effect=fake_run_subprocess):
         results = ass.run_reports(
             list(ass.ALL_REPORT_KEYS),
             settings=settings,
@@ -103,8 +96,6 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     by_key = {r.key: r for r in results}
     assert by_key["banner"].status == "FAILED"
     assert "network glitch" in by_key["banner"].detail
-    assert by_key["calendar"].status == "OK"
-    assert by_key["parasol"].status == "OK"
     assert by_key["wall_banner"].status == "OK"
     assert by_key["cooler_box"].status == "OK"
     assert by_key["critical_location"].status == "OK"
@@ -119,7 +110,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
         scrape_to=date(2026, 12, 22),
         timezone_name="Asia/Phnom_Penh",
     )
-    assert "8/10 exported" in summary
+    assert "6/8 exported" in summary
     assert "[FAIL] Banner" in summary
     assert "[OK] Cooler Box 22L" in summary
     assert "[SKIP] Engagement Project" in summary

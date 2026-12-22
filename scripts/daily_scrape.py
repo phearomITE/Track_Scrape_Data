@@ -25,10 +25,6 @@ def commands(today, location_progress=None):
     plan = [
         ('Banner scrape', ['main.py', 'scrape_banner_daily', '--report-date', end]),
         ('Banner export', ['main.py', 'export', '--from', start, '--to', end]),
-        ('Calendar', ['calendar_scraper.py', '--report-month', month,
-                      '--date-mode', 'month_to_date', '--date-to', end]),
-        ('Parasol', ['parasol_scraper.py', '--from-date', start, '--to-date', end,
-                     '--export-path', f'exports/CMFB_Parasol_2027_Tracking in {month}.xlsx']),
         ('Wall Banner', ['signage_scraper.py', '--from-date', start, '--to-date', end,
                          '--output', f'exports/CMFB_Signage_Wall_Banner in {month}.xlsx']),
         ('Cooler Box 22L', ['cooler_box_scraper.py', '--from-date', start, '--to-date', end,
@@ -111,7 +107,7 @@ def main():
     if failures:
         print('Failed reports: ' + ', '.join(failures), flush=True)
         return 1
-    print('All seven reports exported successfully.', flush=True)
+    print('All scheduled report exports completed.', flush=True)
     return 0
 
 

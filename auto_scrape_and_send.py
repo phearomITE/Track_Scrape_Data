@@ -13,7 +13,6 @@ import asyncio
 import json
 import mimetypes
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -27,7 +26,6 @@ from typing import Callable
 from zoneinfo import ZoneInfo
 
 from banner_tracker.database import Database
-from banner_tracker.parasol_exporter import export_parasol_workbook
 from banner_tracker.reporting_period import monthly_filename
 from banner_tracker.settings import Settings
 
@@ -36,8 +34,6 @@ DEFAULT_TELEGRAM_TO = "5400514256"
 
 EVENING_REPORT_KEYS = (
     "banner",
-    "calendar",
-    "parasol",
     "wall_banner",
     "cooler_box",
     "critical_location",
@@ -49,8 +45,6 @@ ALL_REPORT_KEYS = (*EVENING_REPORT_KEYS, "report_gp")
 
 REPORT_LABELS = {
     "banner": "Banner",
-    "calendar": "Calendar",
-    "parasol": "Parasol",
     "wall_banner": "Wall Banner",
     "cooler_box": "Cooler Box 22L",
     "critical_location": "POSM Critical Location",
@@ -80,8 +74,6 @@ def parse_report_selection(raw: str | None) -> list[str]:
 
     aliases = {
         "banner": "banner",
-        "calendar": "calendar",
-        "parasol": "parasol",
         "wall": "wall_banner",
         "wall_banner": "wall_banner",
         "wall banner": "wall_banner",
@@ -208,88 +200,6 @@ def _run_banner(
     if exp.returncode != 0:
         raise RuntimeError(f"Banner export failed:\n{exp.stdout}\n{exp.stderr}")
     return output_path
-
-
-def _run_calendar(
-    *,
-    python_exe: str,
-    settings: Settings,
-    month_start: date,
-    scrape_from: date,
-    scrape_to: date,
-    auto_backfill_if_missing: bool,
-) -> Path:
-    report_month = month_start.strftime("%Y-%m")
-    output_path = settings.export_dir / monthly_filename("calendar", report_month)
-    eff_from = (
-        month_start
-        if (auto_backfill_if_missing and not output_path.is_file())
-        else scrape_from
-    )
-    res = _run_subprocess(
-        [
-            python_exe,
-            "calendar_scraper.py",
-            "--report-month",
-            report_month,
-            "--date-mode",
-            "range",
-            "--date-from",
-            eff_from.isoformat(),
-            "--date-to",
-            scrape_to.isoformat(),
-            "--output",
-            str(output_path),
-        ]
-    )
-    if res.returncode != 0:
-        raise RuntimeError(f"Calendar failed:\n{res.stdout}\n{res.stderr}")
-    return output_path
-
-
-def _run_parasol(
-    *,
-    settings: Settings,
-    month_start: date,
-    scrape_from: date,
-    scrape_to: date,
-    auto_backfill_if_missing: bool,
-) -> Path:
-    from parasol_scraper import scrape_parasol_telegram
-
-    report_month = month_start.strftime("%Y-%m")
-    output_path = settings.export_dir / f"CMFB_Parasol_2027_Tracking in {report_month}.xlsx"
-    template_path = ROOT / "templates" / "Template_Parasol_Tracking.xlsx"
-    if not template_path.exists():
-        template_path = ROOT / "templates" / "Template_Calendar_Tracking.xlsx"
-
-    eff_from = (
-        month_start
-        if (auto_backfill_if_missing and not output_path.is_file())
-        else scrape_from
-    )
-    reports = asyncio.run(
-        scrape_parasol_telegram(
-            from_date=eff_from,
-            to_date=scrape_to,
-            use_65_groups=True,
-        )
-    )
-    exported = export_parasol_workbook(
-        template_path=template_path,
-        output_path=output_path,
-        reports=reports,
-        date_from=eff_from.isoformat(),
-        date_to=scrape_to.isoformat(),
-        report_month=report_month,
-        merge_existing=True,
-        export_from=month_start.isoformat(),
-        export_to=scrape_to.isoformat(),
-    )
-    canonical = settings.export_dir / "CMFB_Parasol_2027_Tracking.xlsx"
-    if canonical.resolve() != exported.resolve():
-        shutil.copy2(exported, canonical)
-    return exported
 
 
 def _run_wall_banner(
@@ -532,21 +442,6 @@ def run_reports(
             lookback_days=lookback_days,
             auto_backfill_if_missing=auto_backfill_if_missing,
         ),
-        "calendar": lambda: _run_calendar(
-            python_exe=python_exe,
-            settings=settings,
-            month_start=month_start,
-            scrape_from=scrape_from,
-            scrape_to=scrape_to,
-            auto_backfill_if_missing=auto_backfill_if_missing,
-        ),
-        "parasol": lambda: _run_parasol(
-            settings=settings,
-            month_start=month_start,
-            scrape_from=scrape_from,
-            scrape_to=scrape_to,
-            auto_backfill_if_missing=auto_backfill_if_missing,
-        ),
         "wall_banner": lambda: _run_wall_banner(
             python_exe=python_exe,
             settings=settings,
@@ -786,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reports",
         default="all",
-        help="Select 'all', the nine-report 'evening' bundle, or comma-separated report keys including report_gp.",
+        help="Select 'all', the seven-report 'evening' bundle, or comma-separated report keys including report_gp.",
     )
     parser.add_argument(
         "--date-mode",
