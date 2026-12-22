@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       reports:
-        description: "Reports to run ('all' or comma-separated: banner,calendar,parasol,wall_banner,cooler_box,critical_location,engagement_project)"
+        description: "Reports to run ('all' or comma-separated: banner,calendar,parasol,wall_banner,cooler_box,critical_location,engagement_project,engagement_live,posm_live)"
         required: false
         default: "all"
       date_mode:
@@ -125,7 +125,7 @@ jobs:
           print("Configured .env and data/banner_tracker.session")
           PY
 
-      - name: Run 7-Report Auto Scrape & Send to Telegram (5400514256)
+      - name: Run 9-Report Auto Scrape & Send to Telegram (5400514256)
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |

@@ -42,6 +42,8 @@ ALL_REPORT_KEYS = (
     "cooler_box",
     "critical_location",
     "engagement_project",
+    "engagement_live",
+    "posm_live",
 )
 
 REPORT_LABELS = {
@@ -52,6 +54,8 @@ REPORT_LABELS = {
     "cooler_box": "Cooler Box 22L",
     "critical_location": "POSM Critical Location",
     "engagement_project": "Engagement Project",
+    "engagement_live": "Engagement Live Location",
+    "posm_live": "POSM Critical Live Location",
 }
 
 
@@ -88,6 +92,13 @@ def parse_report_selection(raw: str | None) -> list[str]:
         "engagement": "engagement_project",
         "engagement_project": "engagement_project",
         "engagement project": "engagement_project",
+        "engagement_live": "engagement_live",
+        "engagement live": "engagement_live",
+        "engagement live location": "engagement_live",
+        "posm_live": "posm_live",
+        "posm live": "posm_live",
+        "posm critical live": "posm_live",
+        "posm critical live location": "posm_live",
     }
     selected: list[str] = []
     for part in raw.split(","):
@@ -421,6 +432,52 @@ def _run_engagement_project(
     )
 
 
+def _run_live_location(
+    *,
+    key: str,
+    script_name: str,
+    prefix: str,
+    python_exe: str,
+    settings: Settings,
+    scrape_from: date,
+    scrape_to: date,
+    use_range: bool,
+) -> ReportRunResult:
+    if use_range and scrape_from != scrape_to:
+        period = f"{scrape_from.isoformat()}_to_{scrape_to.isoformat()}"
+        date_args = ["--from-date", scrape_from.isoformat(), "--to-date", scrape_to.isoformat()]
+    else:
+        period = scrape_to.isoformat()
+        date_args = ["--date", scrape_to.isoformat()]
+    output_path = settings.export_dir / f"{prefix}_{period}_live.xlsx"
+    cmd = [
+        python_exe,
+        script_name,
+        "--live-locations",
+        *date_args,
+        "--output",
+        str(output_path),
+    ]
+    res = _run_subprocess(cmd)
+    if res.returncode != 0:
+        combined = f"{res.stdout}\n{res.stderr}".strip()
+        if "No messages found for" in combined:
+            return ReportRunResult(
+                key=key,
+                label=REPORT_LABELS[key],
+                status="SKIPPED",
+                detail=f"No messages on {period}",
+            )
+        raise RuntimeError(f"{REPORT_LABELS[key]} failed:\n{combined}")
+    return ReportRunResult(
+        key=key,
+        label=REPORT_LABELS[key],
+        status="OK" if output_path.is_file() else "FAILED",
+        output_path=output_path if output_path.is_file() else None,
+        detail=output_path.name,
+    )
+
+
 def run_reports(
     report_keys: list[str],
     *,
@@ -429,6 +486,7 @@ def run_reports(
     scrape_to: date,
     lookback_days: int = 1,
     auto_backfill_if_missing: bool = True,
+    live_use_range: bool = False,
     python_exe: str = sys.executable,
 ) -> list[ReportRunResult]:
     """Execute each requested report sequentially and collect outcomes."""
@@ -489,6 +547,26 @@ def run_reports(
             python_exe=python_exe,
             settings=settings,
             scrape_to=scrape_to,
+        ),
+        "engagement_live": lambda: _run_live_location(
+            key="engagement_live",
+            script_name="engagement_project_scraper.py",
+            prefix="Engagement_Project",
+            python_exe=python_exe,
+            settings=settings,
+            scrape_from=scrape_from,
+            scrape_to=scrape_to,
+            use_range=live_use_range,
+        ),
+        "posm_live": lambda: _run_live_location(
+            key="posm_live",
+            script_name="critical_location_scraper.py",
+            prefix="CMFB_POSM_Critical_Location",
+            python_exe=python_exe,
+            settings=settings,
+            scrape_from=scrape_from,
+            scrape_to=scrape_to,
+            use_range=live_use_range,
         ),
     }
 
@@ -717,6 +795,7 @@ def main(argv: list[str] | None = None) -> int:
         scrape_to=scrape_to,
         lookback_days=args.lookback_days,
         auto_backfill_if_missing=not args.no_auto_backfill,
+        live_use_range=bool(args.from_date or args.date_mode == "month_to_date"),
     )
 
     summary = build_summary_message(

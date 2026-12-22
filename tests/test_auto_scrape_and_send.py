@@ -15,13 +15,15 @@ def test_parse_report_selection_all_and_aliases():
     assert ass.parse_report_selection("all") == list(ass.ALL_REPORT_KEYS)
     assert ass.parse_report_selection("") == list(ass.ALL_REPORT_KEYS)
     assert ass.parse_report_selection(
-        "Banner, Wall Banner, Cooler Box 22L, POSM Critical Location, Engagement Project"
+        "Banner, Wall Banner, Cooler Box 22L, POSM Critical Location, Engagement Project, Engagement Live, POSM Live"
     ) == [
         "banner",
         "wall_banner",
         "cooler_box",
         "critical_location",
         "engagement_project",
+        "engagement_live",
+        "posm_live",
     ]
     with pytest.raises(ValueError):
         ass.parse_report_selection("unknown_report")
@@ -42,6 +44,8 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     out_wb = settings.export_dir / "CMFB_Signage_Wall_Banner in 2026-12.xlsx"
     out_cb = settings.export_dir / "CMFB_Cooler_Box_22L_Tracking in 2026-12.xlsx"
     out_cl = settings.export_dir / "CMFB_POSM_Critical_Location in 2026-12.xlsx"
+    out_eng_live = settings.export_dir / "Engagement_Project_2026-12-22_live.xlsx"
+    out_posm_live = settings.export_dir / "CMFB_POSM_Critical_Location_2026-12-22_live.xlsx"
 
     def fake_run_subprocess(cmd, *, cwd=ass.ROOT):
         script = cmd[1] if len(cmd) > 1 else ""
@@ -61,10 +65,16 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
         elif script == "cooler_box_scraper.py":
             out_cb.write_bytes(b"cb")
         elif script == "critical_location_scraper.py":
-            out_cl.write_bytes(b"cl")
+            if "--live-locations" in cmd:
+                out_posm_live.write_bytes(b"posm_live")
+            else:
+                out_cl.write_bytes(b"cl")
         elif script == "engagement_project_scraper.py":
-            Res.returncode = 2
-            Res.stderr = "error: No messages found for 2026-12-22 in Engagement Project."
+            if "--live-locations" in cmd:
+                out_eng_live.write_bytes(b"eng_live")
+            else:
+                Res.returncode = 2
+                Res.stderr = "error: No messages found for 2026-12-22 in Engagement Project."
         return Res
 
     out_para = settings.export_dir / "CMFB_Parasol_2027_Tracking in 2026-12.xlsx"
@@ -93,6 +103,8 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     assert by_key["cooler_box"].status == "OK"
     assert by_key["critical_location"].status == "OK"
     assert by_key["engagement_project"].status == "SKIPPED"
+    assert by_key["engagement_live"].status == "OK"
+    assert by_key["posm_live"].status == "OK"
 
     summary = ass.build_summary_message(
         results,
@@ -100,7 +112,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
         scrape_to=date(2026, 12, 22),
         timezone_name="Asia/Phnom_Penh",
     )
-    assert "5/7 exported" in summary
+    assert "7/9 exported" in summary
     assert "[FAIL] Banner" in summary
     assert "[OK] Cooler Box 22L" in summary
     assert "[SKIP] Engagement Project" in summary

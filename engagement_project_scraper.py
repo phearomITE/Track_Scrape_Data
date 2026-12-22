@@ -59,13 +59,23 @@ LOCATION_FILE = Path("D:/Bot/SO_Alert_Bot_dashbaord/data/Location_All.xlsx")
 
 
 def load_engagement_priority(priority_file=PRIORITY_FILE, location_file=LOCATION_FILE):
-    if not priority_file.is_file():
-        raise FileNotFoundError(f"Commune priority workbook not found: {priority_file}")
     root = Path(__file__).resolve().parent
-    if not location_file.is_file():
-        raise FileNotFoundError(f"Location reference workbook not found: {location_file}")
+    priority_path = Path(priority_file)
+    if not priority_path.is_file():
+        fallback_priority = root / "reference" / "Commune_Priority.xlsx"
+        if fallback_priority.is_file():
+            priority_path = fallback_priority
+        else:
+            raise FileNotFoundError(f"Commune priority workbook not found: {priority_path}")
+    location_path = Path(location_file)
+    if not location_path.is_file():
+        fallback_location = root / "reference" / "Location_All.xlsx"
+        if fallback_location.is_file():
+            location_path = fallback_location
+        else:
+            raise FileNotFoundError(f"Location reference workbook not found: {location_path}")
     return CommunePriorityLookup(
-        priority_file, location_file, default_pin_geography(root, location_file),
+        priority_path, location_path, default_pin_geography(root, location_path),
     )
 
 
