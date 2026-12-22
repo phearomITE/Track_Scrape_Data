@@ -17,13 +17,13 @@ from .location_blocks import district_key
 
 PRIORITIES = ("First Priority", "Second Priority", "Normal")
 PARASOL_NAMES = {
-    "parasol", "paraaol", "parasoll", "panasol", "umbrella",
-    "ឆ័ត្រ", "ឆ័ត្រធំ", "ឆ័ត្រតូច", "ឆត្រ័",
+    "parasol", "parasols", "paraaol", "parasoll", "panasol", "prasasol", "umbrella", "colaparasol",
+    "ឆ័ត្រ", "ឆ័ត្រធំ", "ឆ័ត្រតូច", "ឆត្រ័", "ឆត្រ័ធំ", "ឆត្រធំ", "ឆ័ត",
 }
 AMOUNT = re.compile(r"^(.+?)\s*[:=x×*]?\s*(\d+)\s*(?:pcs?|units?)?$", re.I)
 LEADING_AMOUNT = re.compile(r"^(\d+)\s*[x×*]?\s*(.+)$", re.I)
 ITEM_BREAK = re.compile(
-    r"[,;+&\n]+|(?:(?<=[^\d.\s]\d)|(?<=[^\d.\s] \d))\s+(?!(?:pcs?|units?)\b)(?=[^\W\d_])",
+    r"[,;+&\n]+|\s+\.\s+|(?:(?<=[^\d.\s]\d)|(?<=[^\d.\s] \d))\s+(?!(?:pcs?|units?)\b)(?=[^\W\d_])",
     re.I,
 )
 
@@ -40,7 +40,9 @@ def parasol_usage(report):
         if not part:
             continue
         match = AMOUNT.fullmatch(part)
-        if match:
+        if part == "ឆត្រ័ធំមួយដើម":
+            name, amount = "ឆត្រ័ធំ", 1
+        elif match:
             name, amount = match.groups()
         elif match := LEADING_AMOUNT.fullmatch(part):
             amount, name = match.groups()

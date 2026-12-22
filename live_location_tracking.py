@@ -1,8 +1,10 @@
 """Live location tracking for the two project notebooks."""
 import json
 import re
+from hashlib import sha256
+from shutil import copyfile
 from collections import defaultdict
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -49,6 +51,11 @@ def telegram_sender_id(message):
     return str(message.get("from_id") or message.get("forwarded_from_id") or "")
 
 
+def location_sender_key(message):
+    forwarded_author = author_id(message) or message.get("forwarded_from") or ""
+    return telegram_sender_id(message), forwarded_author
+
+
 def posm_amount(value):
     # Keep compound product descriptions intact; assign a quantity only when explicit.
     match = re.fullmatch(r"\s*([^\d+;&\n]+?)\s*[:=xX*\-]?\s*(\d+)\s*(?:pcs?|units?)?\s*", value, re.I)
@@ -82,7 +89,7 @@ async def recover_photo_locations(group_id, messages, captions, pins, linked, re
     for pid in pins.keys() - linked.keys():
         pin = by_id[pid]
         candidates = [cid for cid in captions.keys() - used_captions
-                      if telegram_sender_id(pin) and telegram_sender_id(pin) == telegram_sender_id(by_id[cid])
+                      if telegram_sender_id(pin) and location_sender_key(pin) == location_sender_key(by_id[cid])
                       and pin.get("topic_id") == by_id[cid].get("topic_id")
                       and abs((local_time(pin)-local_time(by_id[cid])).total_seconds()) <= 120]
         choices[pid] = candidates
@@ -179,7 +186,7 @@ async def link_parent_reply_locations(group_id, captions, messages, by_id, pins,
             linked[pid] = cid
 
 
-async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
+async def track_locations(group_id, start, end, output, boundary=BOUNDARY, *, block_snapshot=None):
     if group_id not in (GROUP_ID, POSM_ID) or start > end:
         raise ValueError("Invalid tracking group or date range.")
     resolver = CommuneResolver(boundary)
@@ -189,7 +196,13 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
     engagement = group_id == GROUP_ID
     project = GROUP_NAME if engagement else "CMFB POSM Support Critical Location"
     messages = sorted((m for m in await fetch_live(start, end_day=end, group_id=group_id)
-                       if not excluded_sender(m)), key=lambda m: m["id"])
+                       if not excluded_sender(m)
+                       and (engagement or not any(
+                           " ".join(str(m.get(key) or "").casefold().split()) == "soriya chan"
+                           for key in ("from", "forwarded_from")
+                       ))), key=lambda m: m["id"])
+    if len({message["id"] for message in messages}) != len(messages):
+        raise ValueError("Telegram returned repeated message IDs for the selected period.")
     by_id = {m["id"]: m for m in messages}
     topics = {m["id"]: (m.get("topic_id"), m.get("topic_title", "")) for m in messages}
     pins, captions, albums = {}, {}, defaultdict(list)
@@ -226,7 +239,7 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
         for cid in captions.keys() - used:
             caption = by_id[cid]
             seconds = abs((local_time(pin)-local_time(caption)).total_seconds())
-            if (telegram_sender_id(pin) and telegram_sender_id(pin) == telegram_sender_id(caption)
+            if (telegram_sender_id(pin) and location_sender_key(pin) == location_sender_key(caption)
                     and topics[pid][0] == topics[cid][0] and seconds <= 900):
                 pairs.append((seconds, pid, cid))
     matched_pins, matched_captions = set(linked), set(used)
@@ -308,8 +321,10 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
             stamp = local_time(by_id[mid])
             canonical_id = next((prior_id for prior_id, prior_stamp in reversed(seen[signature])
                                  if (stamp-prior_stamp).total_seconds() <= 600
-                                 and (not reports[prior_id].com_code or not report.com_code
-                                      or reports[prior_id].com_code == report.com_code)), None)
+                                 and (phone.strip("0") or report.outlet_name)
+                                 and (not reports[prior_id].has_gps or not report.has_gps
+                                      or (reports[prior_id].latitude, reports[prior_id].longitude)
+                                      == (report.latitude, report.longitude))), None)
             if canonical_id is None:
                 seen[signature].append((mid, stamp))
                 continue
@@ -386,6 +401,30 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
             fallback = output.with_name(f"{output.stem}_updated{output.suffix}")
             staged.replace(fallback)
             output = fallback
+    if block_snapshot is not None:
+        block_snapshot.parent.mkdir(parents=True, exist_ok=True)
+        digest = sha256(output.read_bytes()).hexdigest()
+        archived = block_snapshot.parent / f"{block_snapshot.stem}_{digest}.xlsx"
+        with TemporaryDirectory(dir=block_snapshot.parent) as tmp:
+            if not archived.exists():
+                staged_workbook = Path(tmp) / archived.name
+                copyfile(output, staged_workbook)
+                staged_workbook.replace(archived)
+            staged_snapshot = Path(tmp) / block_snapshot.name
+            staged_snapshot.write_text(json.dumps({
+                "workbook": output.name, "archive": archived.name, "sha256": digest,
+                "group_id": group_id, "start": start.isoformat(), "end": end.isoformat(),
+                "coverage_rows": len(detail_values), "source_messages": len(messages),
+                "gps_posts": len(pins), "duplicates": len(duplicate_of),
+                "coverage_message_ids": [mid for mid, _ in details],
+                "pin_message_ids": sorted(pins),
+                "duplicate_of": duplicate_of,
+                "parasol_units": (None if engagement else
+                                  sum(usage[0] for report in reports.values()
+                                      if (usage := parasol_usage(report)) is not None)),
+                "blocks": [asdict(block) for block in blocks],
+            }, ensure_ascii=False), encoding="utf-8")
+            staged_snapshot.replace(block_snapshot)
     print(f"{project}: {len(messages)} messages, {len(pins)} GPS posts, {len(detail_values)} coverage rows, {len(duplicate_of)} duplicate outlet report(s) removed. {output}")
     return output
 
@@ -401,6 +440,7 @@ def location_cli(group_id):
     parser.add_argument("--to-date", help="Inclusive end (YYYY-MM-DD)")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--boundary", type=Path, default=BOUNDARY)
+    parser.add_argument("--block-snapshot", type=Path)
     args = parser.parse_args()
     if bool(args.from_date) != bool(args.to_date):
         parser.error("Supply --from-date and --to-date together.")
@@ -408,4 +448,4 @@ def location_cli(group_id):
     prefix = "Engagement_Project" if group_id == GROUP_ID else "CMFB_POSM_Critical_Location"
     period = str(start) if start == end else f"{start}_to_{end}"
     output = args.output or Path("exports") / f"{prefix}_{period}_live.xlsx"
-    asyncio.run(track_locations(group_id, start, end, output, args.boundary))
+    asyncio.run(track_locations(group_id, start, end, output, args.boundary, block_snapshot=args.block_snapshot))
