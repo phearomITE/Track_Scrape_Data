@@ -2,12 +2,13 @@ name: Auto Scrape & Send to Telegram
 
 on:
   schedule:
-    # 11:15 UTC = 18:15 (6:15 PM) Cambodia time (Asia/Phnom_Penh, UTC+7)
-    - cron: "15 11 * * *"
+    # Cambodia time (UTC+7): 09:05 for Report GP and 22:00 for the other nine.
+    - cron: "5 2 * * *"
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       reports:
-        description: "Reports to run ('all' or comma-separated: banner,calendar,parasol,wall_banner,cooler_box,critical_location,engagement_project,engagement_live,posm_live)"
+        description: "Reports to run (all, evening, report_gp, or comma-separated report keys)"
         required: false
         default: "all"
       date_mode:
@@ -64,6 +65,7 @@ jobs:
           pip install -r requirements.txt pytest
 
       - name: Install GPS photo OCR
+        if: github.event.schedule != '5 2 * * *'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng
@@ -189,7 +191,7 @@ jobs:
           print("Configured .env and data/banner_tracker.session")
           PY
 
-      - name: Run 9-Report Auto Scrape & Send to Telegram (5400514256)
+      - name: Scrape selected reports and deliver to Telegram
         if: ${{ !inputs.configuration_only }}
         env:
           REPORTS: ${{ inputs.reports || 'all' }}
@@ -197,12 +199,25 @@ jobs:
           FROM_DATE: ${{ inputs.from_date }}
           TO_DATE: ${{ inputs.to_date }}
           SEND_TELEGRAM: ${{ github.event_name == 'schedule' || inputs.send_telegram }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            DATE_MODE=daily
+            if [ "$SCHEDULE" = "5 2 * * *" ]; then
+              REPORTS=report_gp
+            else
+              REPORTS=evening
+            fi
+          fi
           ARGS=(
             --reports "$REPORTS"
             --date-mode "$DATE_MODE"
             --telegram-to "5400514256"
           )
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            ARGS+=(--lookback-days 0 --no-auto-backfill)
+          fi
           if [ -n "$FROM_DATE" ]; then
             ARGS+=(--from-date "$FROM_DATE")
           fi

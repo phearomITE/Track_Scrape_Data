@@ -1,4 +1,4 @@
-"""Automated 7-Report Telegram Scraper & Delivery Runner.
+"""Automated Telegram scraper and report delivery runner.
 
 Designed for unattended execution in GitHub Actions (when your PC is off)
 or local/VPS scheduled runs. Scrapes the configured reports sequentially
@@ -34,7 +34,7 @@ from banner_tracker.settings import Settings
 ROOT = Path(__file__).resolve().parent
 DEFAULT_TELEGRAM_TO = "5400514256"
 
-ALL_REPORT_KEYS = (
+EVENING_REPORT_KEYS = (
     "banner",
     "calendar",
     "parasol",
@@ -45,6 +45,7 @@ ALL_REPORT_KEYS = (
     "engagement_live",
     "posm_live",
 )
+ALL_REPORT_KEYS = (*EVENING_REPORT_KEYS, "report_gp")
 
 REPORT_LABELS = {
     "banner": "Banner",
@@ -56,6 +57,7 @@ REPORT_LABELS = {
     "engagement_project": "Engagement Project",
     "engagement_live": "Engagement Live Location",
     "posm_live": "POSM Critical Live Location",
+    "report_gp": "Report GP",
 }
 
 
@@ -73,6 +75,8 @@ def parse_report_selection(raw: str | None) -> list[str]:
     """Parse ``all`` or a comma-separated list of report keys/names."""
     if not raw or raw.strip().lower() == "all":
         return list(ALL_REPORT_KEYS)
+    if raw.strip().lower() == "evening":
+        return list(EVENING_REPORT_KEYS)
 
     aliases = {
         "banner": "banner",
@@ -99,6 +103,8 @@ def parse_report_selection(raw: str | None) -> list[str]:
         "posm live": "posm_live",
         "posm critical live": "posm_live",
         "posm critical live location": "posm_live",
+        "report_gp": "report_gp",
+        "report gp": "report_gp",
     }
     selected: list[str] = []
     for part in raw.split(","):
@@ -478,6 +484,22 @@ def _run_live_location(
     )
 
 
+def _run_report_gp(*, python_exe: str, settings: Settings, report_day: date) -> Path:
+    """Refresh the roster, scan the selected day, and export the GP snapshot."""
+    day = report_day.isoformat()
+    output = settings.export_dir / f"report_gp_{day}.xlsx"
+    commands = (
+        ["refresh_gp_members"],
+        ["scrape_outlet_visit", "--from", day, "--to", day],
+        ["export_report_gp", "--from", day, "--to", day, "--include-today", "--output", str(output)],
+    )
+    for command in commands:
+        result = _run_subprocess([python_exe, "main.py", *command])
+        if result.returncode:
+            raise RuntimeError(f"Report GP {command[0]} failed:\n{result.stdout}\n{result.stderr}")
+    return output
+
+
 def run_reports(
     report_keys: list[str],
     *,
@@ -495,6 +517,9 @@ def run_reports(
     results: list[ReportRunResult] = []
 
     runners: dict[str, Callable[[], ReportRunResult | Path]] = {
+        "report_gp": lambda: _run_report_gp(
+            python_exe=python_exe, settings=settings, report_day=scrape_to,
+        ),
         "banner": lambda: _run_banner(
             python_exe=python_exe,
             settings=settings,
@@ -758,7 +783,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reports",
         default="all",
-        help="Comma-separated report keys or 'all' (banner,calendar,parasol,wall_banner,cooler_box,critical_location,engagement_project).",
+        help="Select 'all', the nine-report 'evening' bundle, or comma-separated report keys including report_gp.",
     )
     parser.add_argument(
         "--date-mode",
