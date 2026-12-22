@@ -10,7 +10,7 @@ on:
       reports:
         description: "Reports to run (all, evening, report_gp, or comma-separated report keys)"
         required: false
-        default: "report_gp"
+        default: "all"
       date_mode:
         description: "Date range mode"
         required: false
@@ -65,7 +65,10 @@ jobs:
           pip install -r requirements.txt pytest
 
       - name: Install GPS photo OCR
-        if: inputs.configuration_only || (github.event_name == 'schedule' && github.event.schedule != '20 2 * * *') || (github.event_name == 'workflow_dispatch' && inputs.reports != 'report_gp' && inputs.reports != '')
+        if: >-
+          inputs.configuration_only
+          || (github.event_name == 'schedule' && github.event.schedule != '20 2 * * *')
+          || (github.event_name == 'workflow_dispatch' && inputs.reports != 'report_gp')
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng
@@ -195,7 +198,7 @@ jobs:
       - name: Scrape selected reports and deliver to Telegram
         if: ${{ !inputs.configuration_only }}
         env:
-          REPORTS: ${{ inputs.reports || 'report_gp' }}
+          REPORTS: ${{ inputs.reports || 'all' }}
           DATE_MODE: ${{ inputs.date_mode || 'daily' }}
           FROM_DATE: ${{ inputs.from_date }}
           TO_DATE: ${{ inputs.to_date }}
