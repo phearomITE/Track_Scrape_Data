@@ -278,8 +278,6 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
         code = place.code if place else ""
         if code and (lat is None or lon is None):
             raise ValueError(f"GPS resolution returned a commune without coordinates for Telegram message {mid}.")
-        if not place:
-            lat, lon, code = None, None, ""
         entry = lookup.priority_for_code(code)
         geo = lookup.pin_geography.communes.get(code)
         sender = m.get("forwarded_from") or m.get("from") or ""
@@ -293,10 +291,6 @@ async def track_locations(group_id, start, end, output, boundary=BOUNDARY):
             phone=fields.get("phone", ""), posm=product, commune=geo.commune if geo else "",
             district=geo.district if geo else "", province=geo.province if geo else "",
             grade_commune=entry.grade if entry else "", priority_status=entry.status if entry else "Priority pending" if code else "")
-        if (lat is None or lon is None or not code) and (lat is not None or lon is not None or code):
-            lat, lon, code = None, None, ""
-            report.latitude = report.longitude = None
-            report.com_code = ""
         reports[mid] = report
         common = [timestamp, region, dealer]
         extra = [] if engagement else [m["text"], report.outlet_name, report.phone, product, amount]
