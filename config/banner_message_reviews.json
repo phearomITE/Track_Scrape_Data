@@ -1,0 +1,774 @@
+{
+  "source_filename": "All Banner Tracking in Nov'26 1-09.xlsx",
+  "source_sha256": "7931bc795596d0959c14b1920481510b1357370eb9f34cedb990ea23120c22f7",
+  "data_from": "2026-11-01",
+  "data_through": "2026-11-14",
+  "source_report_rows": 1238,
+  "approved_total": 1591,
+  "daily_totals": {
+    "2026-11-02": 129,
+    "2026-11-03": 75,
+    "2026-11-04": 155,
+    "2026-11-05": 93,
+    "2026-11-06": 140,
+    "2026-11-07": 127,
+    "2026-11-10": 219,
+    "2026-11-11": 201,
+    "2026-11-12": 193,
+    "2026-11-13": 215,
+    "2026-11-14": 44
+  },
+  "dealer_totals": {
+    "AVG4": 20,
+    "BKE7": 8,
+    "BMC2": 29,
+    "BTB1": 16,
+    "BTI6": 8,
+    "BTY8": 8,
+    "BVL6": 9,
+    "CA1": 42,
+    "CA2": 40,
+    "CA3": 23,
+    "CA4": 41,
+    "CA5": 73,
+    "CA6": 27,
+    "CA7": 20,
+    "CA8": 83,
+    "CA9": 24,
+    "CHK6": 21,
+    "CKS1": 26,
+    "CPH2": 31,
+    "CUK7": 30,
+    "KCG4": 12,
+    "KCM1": 7,
+    "KDL1": 31,
+    "KHT3": 18,
+    "KPS7": 10,
+    "KPT2": 23,
+    "KRG7": 28,
+    "KRT1": 21,
+    "KRV5": 46,
+    "KSA5": 7,
+    "KSM1": 39,
+    "KSP3": 17,
+    "KSV5": 22,
+    "KTB1": 35,
+    "KTH2": 8,
+    "KTL6": 18,
+    "KTM8": 16,
+    "KTR4": 30,
+    "MDK2": 41,
+    "MMT3": 13,
+    "MRS5": 25,
+    "PKB4": 12,
+    "PLN4": 5,
+    "PMR5": 28,
+    "PNP6": 31,
+    "PPR8": 8,
+    "PPT3": 35,
+    "PTM6": 45,
+    "PUK7": 12,
+    "PUS5": 40,
+    "PVH3": 13,
+    "RTK4": 20,
+    "SMR5": 17,
+    "SNL6": 22,
+    "SRA5": 5,
+    "SRP1": 61,
+    "STR3": 39,
+    "STT4": 14,
+    "SVA7": 20,
+    "SVR4": 26,
+    "TAK2": 19,
+    "TKM2": 32,
+    "TPG2": 26,
+    "VVG1": 15
+  },
+  "notes": "Filename says 1-09, but included source rows extend through November 14. Reviews are exact group/message/date/text matches; no global parser or total override. Later new or edited reports are processed normally.",
+  "reviews": [
+    {
+      "group_id": -1002121854081,
+      "message_id": 254191,
+      "dealer": "CA1",
+      "date": "2026-11-02",
+      "original_banner_text": "Water 1, Cambodia 4.4 1 and ED 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1,
+        "C-ED": 1,
+        "Water": 1
+      },
+      "source_row": 29,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001865920609,
+      "message_id": 188191,
+      "dealer": "PMR5",
+      "date": "2026-11-02",
+      "original_banner_text": "Dazz1,Water1,Wyrkz1,Exprezz1",
+      "action": "QUANTITIES",
+      "items": {
+        "Dazz": 1,
+        "Exprez": 1,
+        "Wurkz": 1,
+        "Water": 1
+      },
+      "source_row": 43,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002071409505,
+      "message_id": 178177,
+      "dealer": "PUS5",
+      "date": "2026-11-03",
+      "original_banner_text": "CB.Sport 1",
+      "action": "QUANTITIES",
+      "items": {
+        "C-Sport": 1
+      },
+      "source_row": 99,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001632000665,
+      "message_id": 170998,
+      "dealer": "KRG7",
+      "date": "2026-11-03",
+      "original_banner_text": "Cambodia ED =1",
+      "action": "QUANTITIES",
+      "items": {
+        "C-ED": 1
+      },
+      "source_row": 129,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002112014092,
+      "message_id": 209766,
+      "dealer": "PPT3",
+      "date": "2026-11-03",
+      "original_banner_text": "CBB 1. Woukz 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB Black": 1,
+        "Wurkz": 1
+      },
+      "source_row": 141,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002039332152,
+      "message_id": 175239,
+      "dealer": "KSV5",
+      "date": "2026-11-03",
+      "original_banner_text": "Beer : 3",
+      "action": "QUANTITIES",
+      "items": {
+        "CB Wedding": 1
+      },
+      "source_row": 151,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002039332152,
+      "message_id": 175729,
+      "dealer": "KSV5",
+      "date": "2026-11-06",
+      "original_banner_text": "Black Beer:2",
+      "action": "QUANTITIES",
+      "items": {
+        "CB Black": 2
+      },
+      "source_row": 463,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002039332152,
+      "message_id": 175733,
+      "dealer": "KSV5",
+      "date": "2026-11-07",
+      "original_banner_text": "4x4:1/water:1/WURK ice:1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1,
+        "Wurkz Ice": 1,
+        "Water": 1
+      },
+      "source_row": 474,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002089259183,
+      "message_id": 189309,
+      "dealer": "CA4",
+      "date": "2026-11-10",
+      "original_banner_text": "DAZZ 1/ CW 2",
+      "action": "QUANTITIES",
+      "items": {
+        "Dazz": 1,
+        "Water": 1
+      },
+      "source_row": 621,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002123469552,
+      "message_id": 163464,
+      "dealer": "CA2",
+      "date": "2026-11-10",
+      "original_banner_text": "CB 4.4 , Wurkz lce , 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1,
+        "Wurkz Ice": 1
+      },
+      "source_row": 629,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002116374853,
+      "message_id": 143893,
+      "dealer": "MDK2",
+      "date": "2026-11-10",
+      "original_banner_text": "CB Sport 2",
+      "action": "QUANTITIES",
+      "items": {
+        "C-Sport": 1
+      },
+      "source_row": 641,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002116374853,
+      "message_id": 143978,
+      "dealer": "MDK2",
+      "date": "2026-11-10",
+      "original_banner_text": "Water 2",
+      "action": "QUANTITIES",
+      "items": {
+        "Water": 1
+      },
+      "source_row": 673,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002118650361,
+      "message_id": 205463,
+      "dealer": "KCM1",
+      "date": "2026-11-10",
+      "original_banner_text": "c.water :c.sport:2",
+      "action": "QUANTITIES",
+      "items": {
+        "C-Sport": 1,
+        "Water": 1
+      },
+      "source_row": 679,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002055764744,
+      "message_id": 114989,
+      "dealer": "PNP6",
+      "date": "2026-11-11",
+      "original_banner_text": "CBB 4.4 1/ED 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1,
+        "C-ED": 1
+      },
+      "source_row": 706,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001632000665,
+      "message_id": 172965,
+      "dealer": "KRG7",
+      "date": "2026-11-11",
+      "original_banner_text": "Cambodia ED =1",
+      "action": "QUANTITIES",
+      "items": {
+        "C-ED": 1
+      },
+      "source_row": 715,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002111815039,
+      "message_id": 306934,
+      "dealer": "SVA7",
+      "date": "2026-11-11",
+      "original_banner_text": "Wurk Ize 1",
+      "action": "QUANTITIES",
+      "items": {
+        "IZE": 1
+      },
+      "source_row": 722,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002039332152,
+      "message_id": 175976,
+      "dealer": "KSV5",
+      "date": "2026-11-11",
+      "original_banner_text": "beer:1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1
+      },
+      "source_row": 725,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001632000665,
+      "message_id": 173076,
+      "dealer": "KRG7",
+      "date": "2026-11-11",
+      "original_banner_text": "Cambodia ED=1",
+      "action": "QUANTITIES",
+      "items": {
+        "C-ED": 1
+      },
+      "source_row": 745,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002071409505,
+      "message_id": 180050,
+      "dealer": "PUS5",
+      "date": "2026-11-11",
+      "original_banner_text": "Wurkz ize1",
+      "action": "QUANTITIES",
+      "items": {
+        "Wurkz": 1
+      },
+      "source_row": 749,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001993647378,
+      "message_id": 143820,
+      "dealer": "PLN4",
+      "date": "2026-11-11",
+      "original_banner_text": "CBL 4.4:1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1
+      },
+      "source_row": 755,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001993647378,
+      "message_id": 143874,
+      "dealer": "PLN4",
+      "date": "2026-11-11",
+      "original_banner_text": "CBL4.4: ០1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1
+      },
+      "source_row": 771,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002142908593,
+      "message_id": 77094,
+      "dealer": "KSA5",
+      "date": "2026-11-11",
+      "original_banner_text": "Exprez 1, Daz 2",
+      "action": "QUANTITIES",
+      "items": {
+        "Dazz": 1,
+        "Exprez": 1,
+        "Dazz Zero": 1
+      },
+      "source_row": 825,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002111815039,
+      "message_id": 307481,
+      "dealer": "SVA7",
+      "date": "2026-11-11",
+      "original_banner_text": "CB:1/Sport:1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB Lite": 1,
+        "C-Sport": 1
+      },
+      "source_row": 850,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002121854081,
+      "message_id": 257842,
+      "dealer": "CA1",
+      "date": "2026-11-12",
+      "original_banner_text": "Cambodia Lite 02",
+      "action": "QUANTITIES",
+      "items": {
+        "CB Lite": 1
+      },
+      "source_row": 908,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002055764744,
+      "message_id": 115533,
+      "dealer": "PNP6",
+      "date": "2026-11-12",
+      "original_banner_text": "Dazz 2",
+      "action": "QUANTITIES",
+      "items": {
+        "Dazz": 1
+      },
+      "source_row": 918,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002079571821,
+      "message_id": 268450,
+      "dealer": "PVH3",
+      "date": "2026-11-12",
+      "original_banner_text": "Cambodian water1/Wurkz ize1",
+      "action": "QUANTITIES",
+      "items": {
+        "Wurkz": 1,
+        "Water": 1
+      },
+      "source_row": 928,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002011632478,
+      "message_id": 213893,
+      "dealer": "BVL6",
+      "date": "2026-11-12",
+      "original_banner_text": "CBC.4.4: 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1
+      },
+      "source_row": 956,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1001556437909,
+      "message_id": 340500,
+      "dealer": "TAK2",
+      "date": "2026-11-12",
+      "original_banner_text": "CBE4.4 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1
+      },
+      "source_row": 989,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002123469552,
+      "message_id": 164779,
+      "dealer": "CA2",
+      "date": "2026-11-12",
+      "original_banner_text": "Exprezz & Cola 08",
+      "action": "QUANTITIES",
+      "items": {
+        "C-Cola": 1,
+        "Exprez": 1
+      },
+      "source_row": 994,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002079571821,
+      "message_id": 268857,
+      "dealer": "PVH3",
+      "date": "2026-11-13",
+      "original_banner_text": "Cambodian water 1",
+      "action": "QUANTITIES",
+      "items": {
+        "Water": 1
+      },
+      "source_row": 1081,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002111815039,
+      "message_id": 308566,
+      "dealer": "SVA7",
+      "date": "2026-11-13",
+      "original_banner_text": "Wurk Ize 1 Water 1",
+      "action": "QUANTITIES",
+      "items": {
+        "Wurkz Ice": 1,
+        "Water": 1
+      },
+      "source_row": 1142,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002039332152,
+      "message_id": 176421,
+      "dealer": "KSV5",
+      "date": "2026-11-13",
+      "original_banner_text": "CBB1, CB black 1",
+      "action": "QUANTITIES",
+      "items": {
+        "CBC": 1,
+        "CB Black": 1
+      },
+      "source_row": 1162,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002026769201,
+      "message_id": 171778,
+      "dealer": "CA6",
+      "date": "2026-11-13",
+      "original_banner_text": "CBL 4.4,ed,IZE 1m",
+      "action": "QUANTITIES",
+      "items": {
+        "CB 4.4": 1,
+        "C-ED": 1,
+        "IZE": 1
+      },
+      "source_row": 1173,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002086948955,
+      "message_id": 279197,
+      "dealer": "SVR4",
+      "date": "2026-11-14",
+      "original_banner_text": "Banner CW1 CB ED 1=02",
+      "action": "QUANTITIES",
+      "items": {
+        "C-ED": 1,
+        "Water": 1
+      },
+      "source_row": 1224,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002142606109,
+      "message_id": 293034,
+      "dealer": "KDL1",
+      "date": "2026-11-14",
+      "original_banner_text": "Cambodia ED 1",
+      "action": "QUANTITIES",
+      "items": {
+        "C-ED": 1
+      },
+      "source_row": 1230,
+      "reason": "Approved per-brand quantities from the uploaded report"
+    },
+    {
+      "group_id": -1002112014092,
+      "message_id": 209317,
+      "dealer": "PPT3",
+      "date": "2026-11-02",
+      "original_banner_text": "CBB . Wurkz 1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002111670890,
+      "message_id": 110700,
+      "dealer": "VVG1",
+      "date": "2026-11-06",
+      "original_banner_text": "CB Sport Exprezz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 215914,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "3 Exprez",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002063479886,
+      "message_id": 251606,
+      "dealer": "PTM6",
+      "date": "2026-11-10",
+      "original_banner_text": "Wurkz Ice1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002063479886,
+      "message_id": 251689,
+      "dealer": "PTM6",
+      "date": "2026-11-10",
+      "original_banner_text": "Wurkz Ice1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216016,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "3C cola",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216040,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "3 C cola",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216056,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "1C cola,2 Expresz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216099,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "2Expresz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216106,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "2Expresz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216113,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "2Expresz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216120,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "2Expresz",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216130,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "2 c cola",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002079328818,
+      "message_id": 216136,
+      "dealer": "KSM1",
+      "date": "2026-11-10",
+      "original_banner_text": "3 C cola",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002055764744,
+      "message_id": 114965,
+      "dealer": "PNP6",
+      "date": "2026-11-10",
+      "original_banner_text": "CB4.4 1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002050798877,
+      "message_id": 263942,
+      "dealer": "CA5",
+      "date": "2026-11-10",
+      "original_banner_text": "CB SPORT 1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002114559895,
+      "message_id": 264811,
+      "dealer": "CA8",
+      "date": "2026-11-11",
+      "original_banner_text": "CBL 1m",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002011632478,
+      "message_id": 213759,
+      "dealer": "BVL6",
+      "date": "2026-11-11",
+      "original_banner_text": "CB.ed: 1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002011632478,
+      "message_id": 213762,
+      "dealer": "BVL6",
+      "date": "2026-11-11",
+      "original_banner_text": "CB.ed: 1",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002121854081,
+      "message_id": 258180,
+      "dealer": "CA1",
+      "date": "2026-11-12",
+      "original_banner_text": "Combodia lite",
+      "action": "EXCLUDE",
+      "reason": "Present in raw data but not included in the user-approved final report; raw source retained"
+    },
+    {
+      "group_id": -1002123469552,
+      "message_id": 163484,
+      "dealer": "CA2",
+      "date": "2026-11-10",
+      "original_banner_text": "CB 4.4 , Wurkz lce , 1",
+      "action": "EXCLUDE",
+      "reason": "Duplicate counterpart not present in the user-approved report after approved quantity correction; raw source retained"
+    },
+    {
+      "group_id": -1002123469552,
+      "message_id": 164789,
+      "dealer": "CA2",
+      "date": "2026-11-12",
+      "original_banner_text": "Exprezz & Cola 08",
+      "action": "EXCLUDE",
+      "reason": "Duplicate counterpart not present in the user-approved report after approved quantity correction; raw source retained"
+    },
+    {
+      "group_id": -1002026769201,
+      "message_id": 171780,
+      "dealer": "CA6",
+      "date": "2026-11-13",
+      "original_banner_text": "CBL 4.4, ED, IZE: 1m",
+      "action": "EXCLUDE",
+      "reason": "Duplicate counterpart not present in the user-approved report after approved quantity correction; raw source retained"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "source_filename": "All Banner Tracking in Nov'26.xlsx",
+  "source_sha256": "e9b8f3765f6be20d0ce7fc4580dbefc437c720752e1df47fe332088425b89953",
+  "approved_month": "2026-11",
+  "source_sheet": "Nov'26",
+  "dealer_column": "C",
+  "quantity_column": "H",
+  "first_data_row": 6,
+  "dealers": 65,
+  "total": 2115,
+  "region_totals": {
+    "R1": 390,
+    "R2": 375,
+    "R3": 290,
+    "R4": 260,
+    "R5": 290,
+    "R6": 165,
+    "R7": 220,
+    "R8": 125
+  },
+  "verification": "All 65 cached Banner(R1-R8) dealer TG values match independent sums of quantities in Nov'26. Regions follow the project dealer mapping, preserving consistency with warehouse and other exports."
+}

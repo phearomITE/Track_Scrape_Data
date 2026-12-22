@@ -1,0 +1,180 @@
+name: Auto Scrape & Send to Telegram
+
+on:
+  schedule:
+    # 11:15 UTC = 18:15 (6:15 PM) Cambodia time (Asia/Phnom_Penh, UTC+7)
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+    inputs:
+      reports:
+        description: "Reports to run ('all' or comma-separated: banner,calendar,parasol,wall_banner,cooler_box,critical_location,engagement_project)"
+        required: false
+        default: "all"
+      date_mode:
+        description: "Date range mode"
+        required: false
+        default: "daily"
+        type: choice
+        options:
+          - daily
+          - month_to_date
+      from_date:
+        description: "Optional start date override (YYYY-MM-DD)"
+        required: false
+        default: ""
+      to_date:
+        description: "Optional end date override (YYYY-MM-DD)"
+        required: false
+        default: ""
+      send_telegram:
+        description: "Send Excel reports to Telegram ID 5400514256"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: cmfb-auto-scrape
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+
+      - name: Restore cache fallback (exports & SQLite DB)
+        uses: actions/cache@v4
+        with:
+          path: |
+            exports
+            data/banner_tracking.db
+          key: auto-scrape-mtd-${{ github.run_id }}
+          restore-keys: |
+            auto-scrape-mtd-
+
+      - name: Restore persistent MTD state from auto-scrape-state branch
+        run: |
+          mkdir -p data exports
+          if git fetch origin auto-scrape-state:refs/remotes/origin/auto-scrape-state 2>/dev/null; then
+            git worktree add _state origin/auto-scrape-state
+            if [ -d "_state/exports" ]; then
+              cp -f _state/exports/*.xlsx exports/ 2>/dev/null || true
+            fi
+            if [ -f "_state/data/banner_tracking.db" ]; then
+              cp -f _state/data/banner_tracking.db data/banner_tracking.db
+            fi
+            git worktree remove --force _state || rm -rf _state
+            echo "Restored MTD state from auto-scrape-state branch."
+          else
+            echo "No existing auto-scrape-state branch found yet (first run)."
+          fi
+
+      - name: Configure Telegram .env and session from GitHub Secrets
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_PHONE: ${{ secrets.TELEGRAM_PHONE }}
+          TELEGRAM_SESSION_B64: ${{ secrets.TELEGRAM_SESSION_B64 }}
+        run: |
+          python - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+
+          api_id = os.environ.get("TELEGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("TELEGRAM_API_HASH", "").strip()
+          phone = os.environ.get("TELEGRAM_PHONE", "").strip()
+          session_b64 = "".join(os.environ.get("TELEGRAM_SESSION_B64", "").split())
+
+          if not api_id or not api_hash or not session_b64:
+              raise SystemExit(
+                  "Missing required GitHub Secrets: TELEGRAM_API_ID, TELEGRAM_API_HASH, TELEGRAM_SESSION_B64"
+              )
+
+          Path(".env").write_text(
+              "\n".join([
+                  f"TELEGRAM_API_ID={api_id}",
+                  f"TELEGRAM_API_HASH={api_hash}",
+                  f"TELEGRAM_PHONE={phone}",
+                  "TIMEZONE=Asia/Phnom_Penh",
+                  "TELEGRAM_SESSION=data/banner_tracker",
+                  "DATABASE_PATH=data/banner_tracking.db",
+                  "EXPORT_DIR=exports",
+              ]) + "\n",
+              encoding="utf-8",
+          )
+          Path("data").mkdir(parents=True, exist_ok=True)
+          Path("data/banner_tracker.session").write_bytes(base64.b64decode(session_b64))
+          print("Configured .env and data/banner_tracker.session")
+          PY
+
+      - name: Run 7-Report Auto Scrape & Send to Telegram (5400514256)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          ARGS=(
+            --reports "${{ inputs.reports || 'all' }}"
+            --date-mode "${{ inputs.date_mode || 'daily' }}"
+            --telegram-to "5400514256"
+          )
+          if [ -n "${{ inputs.from_date }}" ]; then
+            ARGS+=(--from-date "${{ inputs.from_date }}")
+          fi
+          if [ -n "${{ inputs.to_date }}" ]; then
+            ARGS+=(--to-date "${{ inputs.to_date }}")
+          fi
+          if [ "${{ inputs.send_telegram }}" = "false" ]; then
+            ARGS+=(--no-send)
+          fi
+          python auto_scrape_and_send.py "${ARGS[@]}"
+
+      - name: Persist updated MTD state to auto-scrape-state branch
+        if: always()
+        run: |
+          rm -rf _state_out
+          mkdir -p _state_out/exports _state_out/data
+          cp -f exports/*.xlsx _state_out/exports/ 2>/dev/null || true
+          if [ -f "data/banner_tracking.db" ]; then
+            cp -f data/banner_tracking.db _state_out/data/banner_tracking.db
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout --orphan tmp-auto-scrape-state
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          rm -f .gitignore
+          mkdir -p exports data
+          cp -f _state_out/exports/*.xlsx exports/ 2>/dev/null || true
+          cp -f _state_out/data/banner_tracking.db data/banner_tracking.db 2>/dev/null || true
+          git add -f exports data
+          if ! git diff --cached --quiet; then
+            git commit -m "Update MTD auto-scrape exports & SQLite DB ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+            git push origin HEAD:refs/heads/auto-scrape-state --force
+          fi
+
+      - name: Upload Exported Excel Files as Workflow Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cmfb-tracking-reports-${{ github.run_number }}
+          path: exports/*.xlsx
+          retention-days: 90
+          if-no-files-found: warn

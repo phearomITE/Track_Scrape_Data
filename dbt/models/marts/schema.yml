@@ -1,0 +1,11 @@
+version: 2
+models:
+  - name: banner_daily_kpis
+    description: One row per report date, region and dealer.
+    columns:
+      - name: report_date
+        tests: [not_null]
+      - name: dealer_code
+        tests: [not_null]
+      - name: banner_quantity
+        tests: [not_null]

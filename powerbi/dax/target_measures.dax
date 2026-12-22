@@ -1,0 +1,29 @@
+-- Create these measures in Power BI after loading gold.vw_banner_target_vs_actual.
+
+Banner Target =
+COALESCE(
+    SUM('Target vs Actual'[banner_target]),
+    0
+)
+
+Actual Banner Target Grain =
+COALESCE(
+    SUM('Target vs Actual'[actual_banner_quantity]),
+    0
+)
+
+Target Variance =
+[Actual Banner Target Grain] - [Banner Target]
+
+Achievement % =
+DIVIDE(
+    [Actual Banner Target Grain],
+    [Banner Target],
+    0
+)
+
+Target Months Loaded =
+DISTINCTCOUNT('Target vs Actual'[target_month])
+
+Target Dealers =
+DISTINCTCOUNT('Target vs Actual'[dealer_code])

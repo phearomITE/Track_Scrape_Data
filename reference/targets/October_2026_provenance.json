@@ -1,0 +1,14 @@
+{
+  "source_filename": "All Banner Tracking in Oct'26(2).xlsx",
+  "source_sha256": "b7df919614c5e1fd310e21fb46448e72288495fe3e677c0730c6ae57f62b6929",
+  "approved_month": "2026-10",
+  "dealers": 65,
+  "total": 2185,
+  "revision": {
+    "PTM6": {
+      "previous": 170,
+      "current": 60
+    }
+  },
+  "verification": "All cached Banner(R1-R8) dealer TG values match the sums of dealer quantities on Oct'26."
+}

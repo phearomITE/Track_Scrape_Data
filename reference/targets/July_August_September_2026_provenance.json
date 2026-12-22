@@ -1,0 +1,29 @@
+[
+  {
+    "month": "2026-07-01",
+    "source": "All Banner Tracking in July (01st-31th MTD)2026.xlsx",
+    "sha256": "ac363f9383d41d312862c91b47ed0544317da46fa83e5751dd58300aa61b320a",
+    "sheet": "Banner(R1-R8)",
+    "field": "TG",
+    "dealers": 65,
+    "target": 7340
+  },
+  {
+    "month": "2026-08-01",
+    "source": "All Banner Tracking in Aug (01st-31th MTD)2026.xlsx",
+    "sha256": "691df5e125309d34fcd704972c4c73612f7751c5973d895d82208e4109bf793c",
+    "sheet": "Banner(R1-R8)",
+    "field": "TG",
+    "dealers": 65,
+    "target": 1560
+  },
+  {
+    "month": "2026-09-01",
+    "source": "All Banner Tracking in Sep(01st-30th MTD)2026.xlsx",
+    "sha256": "be9ae4e9e2f58e3706522f3a01334c04927b26e20761f1cb9244f797e39ada47",
+    "sheet": "Banner(R1-R8)",
+    "field": "TG",
+    "dealers": 65,
+    "target": 2240
+  }
+]

@@ -1,0 +1,6 @@
+-- Create these measures on the Target vs Actual table.
+Actual Banner = SUM('Target vs Actual'[actual_banner_quantity])
+Banner Target = SUM('Target vs Actual'[banner_target])
+Target Variance = [Actual Banner] - [Banner Target]
+Achievement % = DIVIDE([Actual Banner], [Banner Target], 0)
+Duplicate Reports = COUNTROWS('Duplicate Reports')

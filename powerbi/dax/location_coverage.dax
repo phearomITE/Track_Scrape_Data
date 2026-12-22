@@ -1,0 +1,37 @@
+Cambodia Total Provinces =
+CALCULATE(DISTINCTCOUNT('Dim Cambodia Geography'[Province Code]), ALL('Dim Cambodia Geography'))
+
+Cambodia Total Districts =
+CALCULATE(DISTINCTCOUNT('Dim Cambodia Geography'[District Code]), ALL('Dim Cambodia Geography'))
+
+Cambodia Total Communes =
+CALCULATE(DISTINCTCOUNT('Dim Cambodia Geography'[Commune Code]), ALL('Dim Cambodia Geography'))
+
+Covered Provinces =
+CALCULATE(DISTINCTCOUNT('gold vw_banner_wide'[Province]),
+    'gold vw_banner_wide'[Geography Status] = "RESOLVED")
+
+Covered Districts =
+CALCULATE(DISTINCTCOUNT('gold vw_banner_wide'[District]),
+    'gold vw_banner_wide'[Geography Status] = "RESOLVED")
+
+Covered Communes =
+CALCULATE(DISTINCTCOUNT('gold vw_banner_wide'[Commune Code]),
+    'gold vw_banner_wide'[Geography Status] = "RESOLVED")
+
+Province Coverage Label =
+FORMAT([Covered Provinces], "#,##0") & " / " & FORMAT([Cambodia Total Provinces], "#,##0")
+
+District Coverage Label =
+FORMAT([Covered Districts], "#,##0") & " / " & FORMAT([Cambodia Total Districts], "#,##0")
+
+Commune Coverage Label =
+FORMAT([Covered Communes], "#,##0") & " / " & FORMAT([Cambodia Total Communes], "#,##0")
+
+Province Coverage % = DIVIDE([Covered Provinces], [Cambodia Total Provinces], 0)
+District Coverage % = DIVIDE([Covered Districts], [Cambodia Total Districts], 0)
+Commune Coverage % = DIVIDE([Covered Communes], [Cambodia Total Communes], 0)
+
+Geography Coverage Header =
+"Province " & [Province Coverage Label] & " | District " & [District Coverage Label]
+& " | Commune " & [Commune Coverage Label]

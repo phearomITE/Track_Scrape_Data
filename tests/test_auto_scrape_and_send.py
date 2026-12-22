@@ -1,0 +1,134 @@
+"""Tests for unified 7-report auto-scraper & Telegram delivery."""
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+import auto_scrape_and_send as ass
+from banner_tracker.settings import Settings
+
+
+def test_parse_report_selection_all_and_aliases():
+    assert ass.parse_report_selection("all") == list(ass.ALL_REPORT_KEYS)
+    assert ass.parse_report_selection("") == list(ass.ALL_REPORT_KEYS)
+    assert ass.parse_report_selection(
+        "Banner, Wall Banner, Cooler Box 22L, POSM Critical Location, Engagement Project"
+    ) == [
+        "banner",
+        "wall_banner",
+        "cooler_box",
+        "critical_location",
+        "engagement_project",
+    ]
+    with pytest.raises(ValueError):
+        ass.parse_report_selection("unknown_report")
+
+
+def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
+    base_settings = Settings.load(require_telegram=False)
+    settings = Settings(
+        **{
+            **base_settings.__dict__,
+            "export_dir": tmp_path / "exports",
+            "database_path": tmp_path / "data" / "banner_tracking.db",
+        }
+    )
+    settings.ensure_directories()
+
+    out_cal = settings.export_dir / "CMFB Calendar 2027 Tracking in Dec'26.xlsx"
+    out_wb = settings.export_dir / "CMFB_Signage_Wall_Banner in 2026-12.xlsx"
+    out_cb = settings.export_dir / "CMFB_Cooler_Box_22L_Tracking in 2026-12.xlsx"
+    out_cl = settings.export_dir / "CMFB_POSM_Critical_Location in 2026-12.xlsx"
+
+    def fake_run_subprocess(cmd, *, cwd=ass.ROOT):
+        script = cmd[1] if len(cmd) > 1 else ""
+        class Res:
+            returncode = 0
+            stdout = "ok"
+            stderr = ""
+        if script == "main.py":
+            if "discover" in cmd:
+                Res.returncode = 1
+                Res.stderr = "network glitch"
+                return Res
+        elif script == "calendar_scraper.py":
+            out_cal.write_bytes(b"cal")
+        elif script == "signage_scraper.py":
+            out_wb.write_bytes(b"wb")
+        elif script == "cooler_box_scraper.py":
+            out_cb.write_bytes(b"cb")
+        elif script == "critical_location_scraper.py":
+            out_cl.write_bytes(b"cl")
+        elif script == "engagement_project_scraper.py":
+            Res.returncode = 2
+            Res.stderr = "error: No messages found for 2026-12-22 in Engagement Project."
+        return Res
+
+    out_para = settings.export_dir / "CMFB_Parasol_2027_Tracking in 2026-12.xlsx"
+
+    def fake_parasol(**kwargs):
+        out_para.write_bytes(b"para")
+        return out_para
+
+    with (
+        patch.object(ass, "_run_subprocess", side_effect=fake_run_subprocess),
+        patch.object(ass, "_run_parasol", side_effect=fake_parasol),
+    ):
+        results = ass.run_reports(
+            list(ass.ALL_REPORT_KEYS),
+            settings=settings,
+            scrape_from=date(2026, 12, 21),
+            scrape_to=date(2026, 12, 22),
+            auto_backfill_if_missing=True,
+        )
+
+    by_key = {r.key: r for r in results}
+    assert by_key["banner"].status == "FAILED"
+    assert by_key["calendar"].status == "OK"
+    assert by_key["parasol"].status == "OK"
+    assert by_key["wall_banner"].status == "OK"
+    assert by_key["cooler_box"].status == "OK"
+    assert by_key["critical_location"].status == "OK"
+    assert by_key["engagement_project"].status == "SKIPPED"
+
+    summary = ass.build_summary_message(
+        results,
+        scrape_from=date(2026, 12, 21),
+        scrape_to=date(2026, 12, 22),
+        timezone_name="Asia/Phnom_Penh",
+    )
+    assert "5/7 exported" in summary
+    assert "[FAIL] Banner" in summary
+    assert "[OK] Cooler Box 22L" in summary
+    assert "[SKIP] Engagement Project" in summary
+
+
+def test_deliver_results_uses_bot_api_when_token_set(tmp_path: Path, monkeypatch):
+    base_settings = Settings.load(require_telegram=False)
+    f1 = tmp_path / "Report1.xlsx"
+    f1.write_bytes(b"xlsx-bytes")
+
+    results = [
+        ass.ReportRunResult(key="banner", label="Banner", status="OK", output_path=f1)
+    ]
+    calls = []
+
+    def fake_bot_send(token, chat_id, summary_text, files):
+        calls.append((token, chat_id, summary_text, files))
+
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "12345:TEST_TOKEN")
+    with patch.object(ass, "send_via_bot_api", side_effect=fake_bot_send):
+        ass.deliver_results_to_telegram(
+            settings=base_settings,
+            chat_id="5400514256",
+            summary_text="Summary OK",
+            results=results,
+        )
+
+    assert len(calls) == 1
+    assert calls[0][0] == "12345:TEST_TOKEN"
+    assert calls[0][1] == "5400514256"
+    assert calls[0][3] == [("Banner", f1)]

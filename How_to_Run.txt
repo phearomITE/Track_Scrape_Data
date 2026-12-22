@@ -1,0 +1,54 @@
+Run all notebook cells with:
+
+REPORT_MONTH = '2026-09'
+DATE_MODE = 'single_day'
+SELECTED_DAY = '2026-09-17'
+DATE_FROM = ''
+DATE_TO = ''
+FORCE_LIVE_SCRAPE = True
+AUTO_RECOVER_MISSING_MONTH_DAYS = True
+ALLOW_PARTIAL_EXPORT = True
+
+The first run checks Banner coverage for the whole export month. If the local
+database is missing older days, it automatically backfills only those missing
+days before exporting. After coverage is complete, later single-day runs scrape
+only SELECTED_DAY and reuse the saved earlier days.
+
+The same cumulative rule applies to all five core exports: Banner, Outlet
+Visit, Product Display, Report GP, and Combined Tracking Summary. On the next
+day change only SELECTED_DAY. Keep FORCE_LIVE_SCRAPE,
+AUTO_RECOVER_MISSING_MONTH_DAYS, and ALLOW_PARTIAL_EXPORT set to True.
+
+SEPTEMBER 2026 TG CONTROL
+
+Banner dealer targets are loaded from reference\Target_Banner_By_Dealer.xlsx,
+sheet Target_09-2026. The 65 dealer targets must total 2,240. The Sep'26
+allocation/dispatch quantity (4,125) is not a performance TG and is ignored.
+Region is derived from the authoritative Dealer mapping during ETL. For Sep:
+R1=395, R2=390, R3=305, R4=300, R5=285, R6=185, R7=255, R8=125.
+Grand Total=2,240. KRG7 belongs to R5, even if an Excel Region cell is blank
+or positioned under the wrong visual block.
+
+After it finishes:
+
+.\run_local_warehouse.bat incremental
+.\run_local_warehouse.bat export-wide
+.\run_local_warehouse.bat status
+
+ONE-TIME BI TOTAL RECONCILIATION (after installing this corrected version)
+
+Run these commands once, then refresh Power BI:
+
+.\run_local_warehouse.bat full
+.\run_local_warehouse.bat export-wide
+.\run_local_warehouse.bat status
+
+The full load clears the old Gold rows that produced 989. After this one-time
+load, normal daily runs can use "incremental". Incremental now rechecks all
+mutable Banner forms, so historical repairs are included even when the original
+Telegram submitted_at date did not change.
+
+
+docker compose up -d postgres
+docker compose --profile etl run --build --rm warehouse-etl
+docker compose --profile etl run --rm warehouse-status

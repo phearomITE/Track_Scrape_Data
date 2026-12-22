@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: silver
+    schema: silver
+    tables:
+      - name: banner_form
+        columns:
+          - name: group_id
+            tests: [not_null]
+          - name: message_id
+            tests: [not_null]
+      - name: banner_detail
+        columns:
+          - name: banner_name
+            tests: [not_null]
+  - name: gold
+    schema: gold
+    tables:
+      - name: vw_banner_detail
+      - name: vw_banner_reporting
+      - name: vw_banner_target_vs_actual
+      - name: vw_banner_wide
