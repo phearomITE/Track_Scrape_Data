@@ -69,7 +69,7 @@ jobs:
           restore-keys: |
             auto-scrape-mtd-
 
-      - name: Restore persistent MTD state from auto-scrape-state branch
+      - name: Restore persistent MTD Excel state from auto-scrape-state branch
         run: |
           mkdir -p data exports
           if git fetch origin auto-scrape-state:refs/remotes/origin/auto-scrape-state 2>/dev/null; then
@@ -77,11 +77,8 @@ jobs:
             if [ -d "_state/exports" ]; then
               cp -f _state/exports/*.xlsx exports/ 2>/dev/null || true
             fi
-            if [ -f "_state/data/banner_tracking.db" ]; then
-              cp -f _state/data/banner_tracking.db data/banner_tracking.db
-            fi
             git worktree remove --force _state || rm -rf _state
-            echo "Restored MTD state from auto-scrape-state branch."
+            echo "Restored MTD Excel workbooks from auto-scrape-state branch."
           else
             echo "No existing auto-scrape-state branch found yet (first run)."
           fi
@@ -145,15 +142,12 @@ jobs:
           fi
           python auto_scrape_and_send.py "${ARGS[@]}"
 
-      - name: Persist updated MTD state to auto-scrape-state branch
+      - name: Persist updated MTD Excel workbooks to auto-scrape-state branch
         if: always()
         run: |
           rm -rf _state_out
-          mkdir -p _state_out/exports _state_out/data
+          mkdir -p _state_out/exports
           cp -f exports/*.xlsx _state_out/exports/ 2>/dev/null || true
-          if [ -f "data/banner_tracking.db" ]; then
-            cp -f data/banner_tracking.db _state_out/data/banner_tracking.db
-          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -161,12 +155,11 @@ jobs:
           git checkout --orphan tmp-auto-scrape-state
           git rm -rf --cached . >/dev/null 2>&1 || true
           rm -f .gitignore
-          mkdir -p exports data
+          mkdir -p exports
           cp -f _state_out/exports/*.xlsx exports/ 2>/dev/null || true
-          cp -f _state_out/data/banner_tracking.db data/banner_tracking.db 2>/dev/null || true
-          git add -f exports data
+          git add -f exports
           if ! git diff --cached --quiet; then
-            git commit -m "Update MTD auto-scrape exports & SQLite DB ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+            git commit -m "Update MTD auto-scrape Excel workbooks ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
             git push origin HEAD:refs/heads/auto-scrape-state --force
           fi
 
