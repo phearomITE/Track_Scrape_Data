@@ -46,6 +46,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     out_cl = settings.export_dir / "CMFB_POSM_Critical_Location in 2026-12.xlsx"
     out_eng_live = settings.export_dir / "Engagement_Project_2026-12-22_live.xlsx"
     out_posm_live = settings.export_dir / "CMFB_POSM_Critical_Location_2026-12-22_live.xlsx"
+    out_gp = settings.export_dir / "report_gp_2026-12-22.xlsx"
 
     def fake_run_subprocess(cmd, *, cwd=ass.ROOT):
         script = cmd[1] if len(cmd) > 1 else ""
@@ -58,6 +59,10 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
                 Res.returncode = 1
                 Res.stderr = "network glitch"
                 return Res
+            if "export_report_gp" in cmd:
+                assert cmd[cmd.index("--from") + 1] == cmd[cmd.index("--to") + 1] == "2026-12-22"
+                assert Path(cmd[cmd.index("--output") + 1]) == out_gp
+                out_gp.write_bytes(b"gp")
         elif script == "calendar_scraper.py":
             out_cal.write_bytes(b"cal")
         elif script == "signage_scraper.py":
@@ -97,6 +102,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
 
     by_key = {r.key: r for r in results}
     assert by_key["banner"].status == "FAILED"
+    assert "network glitch" in by_key["banner"].detail
     assert by_key["calendar"].status == "OK"
     assert by_key["parasol"].status == "OK"
     assert by_key["wall_banner"].status == "OK"
@@ -105,6 +111,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
     assert by_key["engagement_project"].status == "SKIPPED"
     assert by_key["engagement_live"].status == "OK"
     assert by_key["posm_live"].status == "OK"
+    assert by_key["report_gp"].status == "OK"
 
     summary = ass.build_summary_message(
         results,
@@ -112,7 +119,7 @@ def test_run_reports_isolates_failures_and_builds_summary(tmp_path: Path):
         scrape_to=date(2026, 12, 22),
         timezone_name="Asia/Phnom_Penh",
     )
-    assert "7/9 exported" in summary
+    assert "8/10 exported" in summary
     assert "[FAIL] Banner" in summary
     assert "[OK] Cooler Box 22L" in summary
     assert "[SKIP] Engagement Project" in summary

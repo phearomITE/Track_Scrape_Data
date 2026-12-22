@@ -10,7 +10,7 @@ on:
       reports:
         description: "Reports to run (all, evening, report_gp, or comma-separated report keys)"
         required: false
-        default: "all"
+        default: "report_gp"
       date_mode:
         description: "Date range mode"
         required: false
@@ -65,7 +65,7 @@ jobs:
           pip install -r requirements.txt pytest
 
       - name: Install GPS photo OCR
-        if: github.event.schedule != '20 2 * * *'
+        if: inputs.configuration_only || (github.event_name == 'schedule' && github.event.schedule != '20 2 * * *') || (github.event_name == 'workflow_dispatch' && inputs.reports != 'report_gp' && inputs.reports != '')
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng
@@ -170,6 +170,10 @@ jobs:
           if not session_data.startswith(b"SQLite format 3\x00"):
               raise SystemExit("TELEGRAM_SESSION_B64 does not contain a Telegram SQLite session.")
 
+          for value in (api_id, api_hash, phone, bot_token, session_b64):
+              if value:
+                  print(f"::add-mask::{value}")
+
           env_lines = [
               f"TELEGRAM_API_ID={api_id}",
               f"TELEGRAM_API_HASH={api_hash}",
@@ -185,16 +189,13 @@ jobs:
           Path(".env").write_text("\n".join(env_lines) + "\n", encoding="utf-8")
           Path("data").mkdir(parents=True, exist_ok=True)
           Path("data/banner_tracker.session").write_bytes(session_data)
-          if bot_token and os.environ.get("GITHUB_ENV"):
-              with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
-                  fh.write(f"TELEGRAM_BOT_TOKEN={bot_token}\n")
           print("Configured .env and data/banner_tracker.session")
           PY
 
       - name: Scrape selected reports and deliver to Telegram
         if: ${{ !inputs.configuration_only }}
         env:
-          REPORTS: ${{ inputs.reports || 'all' }}
+          REPORTS: ${{ inputs.reports || 'report_gp' }}
           DATE_MODE: ${{ inputs.date_mode || 'daily' }}
           FROM_DATE: ${{ inputs.from_date }}
           TO_DATE: ${{ inputs.to_date }}
@@ -215,7 +216,7 @@ jobs:
             --date-mode "$DATE_MODE"
             --telegram-to "5400514256"
           )
-          if [ "$EVENT_NAME" = "schedule" ]; then
+          if [ "$DATE_MODE" = "daily" ]; then
             ARGS+=(--lookback-days 0 --no-auto-backfill)
           fi
           if [ -n "$FROM_DATE" ]; then
@@ -227,7 +228,7 @@ jobs:
           if [ "$SEND_TELEGRAM" != "true" ]; then
             ARGS+=(--no-send)
           fi
-          python auto_scrape_and_send.py "${ARGS[@]}"
+          python -u auto_scrape_and_send.py "${ARGS[@]}"
 
       - name: Persist updated MTD Excel workbooks to auto-scrape-state branch
         if: success() && github.event.repository.private && !inputs.configuration_only

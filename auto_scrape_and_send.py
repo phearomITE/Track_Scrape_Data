@@ -157,18 +157,15 @@ def _run_banner(
     report_month = month_start.strftime("%Y-%m")
     output_path = settings.export_dir / monthly_filename("banner", report_month)
     db = Database(settings.database_path)
-    try:
-        has_groups = bool(db.groups())
-        needs_backfill = _banner_needs_month_backfill(db, report_month)
-    finally:
-        db.close()
+    has_groups = bool(db.groups())
+    needs_backfill = auto_backfill_if_missing and _banner_needs_month_backfill(db, report_month)
 
     if not has_groups:
         res = _run_subprocess([python_exe, "main.py", "discover"])
         if res.returncode != 0:
             raise RuntimeError(f"Banner discover failed:\n{res.stdout}\n{res.stderr}")
 
-    if auto_backfill_if_missing and needs_backfill:
+    if needs_backfill:
         res = _run_subprocess(
             [
                 python_exe,
@@ -488,15 +485,21 @@ def _run_report_gp(*, python_exe: str, settings: Settings, report_day: date) -> 
     """Refresh the roster, scan the selected day, and export the GP snapshot."""
     day = report_day.isoformat()
     output = settings.export_dir / f"report_gp_{day}.xlsx"
-    commands = (
-        ["refresh_gp_members"],
-        ["scrape_outlet_visit", "--from", day, "--to", day],
-        ["export_report_gp", "--from", day, "--to", day, "--include-today", "--output", str(output)],
+    stages = (
+        ("Refreshing Telegram group membership", ["refresh_gp_members"]),
+        ("Scanning outlet visits", ["scrape_outlet_visit", "--from", day, "--to", day]),
+        ("Exporting Excel workbook", [
+            "export_report_gp", "--from", day, "--to", day,
+            "--include-today", "--output", str(output),
+        ]),
     )
-    for command in commands:
+    for label, command in stages:
+        print(f"Report GP: {label} ({day})", flush=True)
+        started = time.monotonic()
         result = _run_subprocess([python_exe, "main.py", *command])
         if result.returncode:
             raise RuntimeError(f"Report GP {command[0]} failed:\n{result.stdout}\n{result.stderr}")
+        print(f"Report GP: finished in {time.monotonic() - started:.1f}s", flush=True)
     return output
 
 
