@@ -1,6 +1,8 @@
-"""Read printed decimal-degree GPS watermarks locally using Windows OCR."""
+"""Read printed decimal-degree GPS watermarks on Windows and Linux."""
+import asyncio
 import io
 import re
+import sys
 
 from PIL import Image, ImageOps
 
@@ -8,6 +10,8 @@ PAIR = re.compile(r"(?<!\d)(\d{1,2}\.\d{4,8})\s*[°ºo?P]?\s*N\s*[,;\s]+(\d{2,3}
 
 
 async def photo_coordinates(data, resolver):
+    if sys.platform != "win32":
+        return await asyncio.to_thread(_tesseract_coordinates, data, resolver)
     from winsdk.windows.globalization import Language
     from winsdk.windows.graphics.imaging import BitmapDecoder
     from winsdk.windows.media.ocr import OcrEngine
@@ -41,6 +45,28 @@ async def photo_coordinates(data, resolver):
             pair = tuple(map(float, match.groups()))
             if resolver.resolve(*pair):
                 return pair
+    return None
+
+
+def _tesseract_coordinates(data, resolver):
+    import subprocess
+
+    with Image.open(io.BytesIO(data)) as source:
+        image = ImageOps.exif_transpose(source).convert("RGB")
+    width, height = image.size
+    for crop in (image.crop((0, int(height * .62), width, height)), image):
+        scale = min(2, 2600 / max(crop.size))
+        resized = crop.resize(tuple(max(1, round(size * scale)) for size in crop.size), Image.Resampling.LANCZOS)
+        buffer = io.BytesIO()
+        resized.save(buffer, format="PNG")
+        result = subprocess.run(
+            ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11"],
+            input=buffer.getvalue(), capture_output=True, check=True, timeout=30,
+        )
+        for match in PAIR.finditer(result.stdout.decode("utf-8", errors="replace")):
+            point = tuple(map(float, match.groups()))
+            if resolver.resolve(*point):
+                return point
     return None
 
 

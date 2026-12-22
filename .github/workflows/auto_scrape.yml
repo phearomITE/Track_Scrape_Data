@@ -63,6 +63,33 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pytest
 
+      - name: Install GPS photo OCR
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-eng
+
+      - name: Verify GPS photo OCR with a sample watermark
+        if: inputs.configuration_only
+        run: |
+          python - <<'PY'
+          import asyncio
+          import io
+          from PIL import Image, ImageDraw, ImageFont
+          from banner_tracker.photo_coordinates import photo_coordinates
+
+          class SampleBoundary:
+              def resolve(self, lat, lon):
+                  return (lat, lon) == (11.506425, 104.909582)
+
+          image = Image.new("RGB", (650, 180), "white")
+          ImageDraw.Draw(image).text((16, 119), "11.506425 N, 104.909582 E",
+                                    font=ImageFont.load_default(size=30), fill="black")
+          buffer = io.BytesIO()
+          image.save(buffer, format="PNG")
+          assert asyncio.run(photo_coordinates(buffer.getvalue(), SampleBoundary())) == (11.506425, 104.909582)
+          print("Sample GPS watermark recognized.")
+          PY
+
       - name: Restore cache fallback (exports & SQLite DB)
         if: github.event.repository.private && !inputs.configuration_only
         uses: actions/cache@v5
