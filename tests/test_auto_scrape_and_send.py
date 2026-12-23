@@ -142,3 +142,31 @@ def test_deliver_results_uses_bot_api_when_token_set(tmp_path: Path, monkeypatch
     assert calls[0][0] == "12345:TEST_TOKEN"
     assert calls[0][1] == "5400514256"
     assert calls[0][3] == [("Banner", f1)]
+
+
+def test_main_uses_previous_day_when_delayed_past_midnight():
+    from datetime import datetime as real_datetime
+    from zoneinfo import ZoneInfo
+
+    class EarlyMorningDatetime(real_datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_datetime(2026, 12, 23, 3, 55, 0, tzinfo=tz or ZoneInfo("Asia/Phnom_Penh"))
+
+    captured = {}
+
+    def fake_run_reports(keys, **kwargs):
+        captured["keys"] = keys
+        captured["scrape_from"] = kwargs["scrape_from"]
+        captured["scrape_to"] = kwargs["scrape_to"]
+        return [ass.ReportRunResult(key="banner", label="Banner", status="OK")]
+
+    with (
+        patch.object(ass, "datetime", EarlyMorningDatetime),
+        patch.object(ass, "run_reports", side_effect=fake_run_reports),
+    ):
+        rc = ass.main(["--reports", "banner", "--date-mode", "daily", "--no-send"])
+
+    assert rc == 0
+    assert captured["scrape_to"] == date(2026, 12, 22)
+    assert captured["scrape_from"] == date(2026, 12, 21)

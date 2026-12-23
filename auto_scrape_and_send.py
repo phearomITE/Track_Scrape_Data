@@ -692,14 +692,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--from-date", default="", help="Override start date YYYY-MM-DD.")
     parser.add_argument("--to-date", default="", help="Override end date YYYY-MM-DD.")
     parser.add_argument("--lookback-days", type=int, default=1, help="Days before today to include in daily mode (default: 1).")
+    parser.add_argument(
+        "--previous-day-before-hour",
+        type=int,
+        default=8,
+        help="If --to-date is omitted and local hour is below this (0-23), target yesterday so delayed overnight runs never scrape an empty early-morning day (default: 8).",
+    )
     parser.add_argument("--no-auto-backfill", action="store_true", help="Do not backfill from day 1 when monthly Excel file is missing.")
     parser.add_argument("--telegram-to", default=DEFAULT_TELEGRAM_TO, help="Destination Telegram user/chat ID (default: 5400514256).")
     parser.add_argument("--no-send", action="store_true", help="Skip sending Excel files to Telegram.")
     args = parser.parse_args(argv)
 
     settings = Settings.load(require_telegram=not args.no_send)
-    local_today = datetime.now(ZoneInfo(settings.timezone)).date()
-    scrape_to = date.fromisoformat(args.to_date) if args.to_date else local_today
+    local_now = datetime.now(ZoneInfo(settings.timezone))
+    local_today = local_now.date()
+    if args.to_date:
+        scrape_to = date.fromisoformat(args.to_date)
+    elif args.previous_day_before_hour > 0 and local_now.hour < args.previous_day_before_hour:
+        scrape_to = local_today - timedelta(days=1)
+        print(
+            f"Local time is {local_now.strftime('%H:%M')} (< {args.previous_day_before_hour:02d}:00); "
+            f"targeting previous completed day {scrape_to.isoformat()}."
+        )
+    else:
+        scrape_to = local_today
     if args.from_date:
         scrape_from = date.fromisoformat(args.from_date)
     elif args.date_mode == "month_to_date":
